@@ -13,6 +13,24 @@
 		3FBC5E492381D34500313E3C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3FBC5E482381D34500313E3C /* Assets.xcassets */; };
 		3FBC5E4C2381D34500313E3C /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3FBC5E4B2381D34500313E3C /* Preview Assets.xcassets */; };
 		3FBC5E4F2381D34500313E3C /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 3FBC5E4D2381D34500313E3C /* LaunchScreen.storyboard */; };
+		3FBC5E582381D3D700313E3C /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E572381D3D700313E3C /* Model.swift */; };
+		3FBC5E5E2381E29100313E3C /* SeedableRandomNumberGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E5A2381E29100313E3C /* SeedableRandomNumberGenerator.swift */; };
+		3FBC5E5F2381E29100313E3C /* Distributions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E5B2381E29100313E3C /* Distributions.swift */; };
+		3FBC5E602381E29100313E3C /* Common.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E5C2381E29100313E3C /* Common.swift */; };
+		3FBC5E612381E29100313E3C /* KernelDensityEstimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E5D2381E29100313E3C /* KernelDensityEstimation.swift */; };
+		3FBC5E672381E2A700313E3C /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E622381E2A700313E3C /* Config.swift */; };
+		3FBC5E682381E2A700313E3C /* Layers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E632381E2A700313E3C /* Layers.swift */; };
+		3FBC5E692381E2A700313E3C /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E642381E2A700313E3C /* Utils.swift */; };
+		3FBC5E6A2381E2A700313E3C /* NetworkDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E652381E2A700313E3C /* NetworkDataSource.swift */; };
+		3FBC5E6B2381E2A700313E3C /* HiddenLayerDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5E662381E2A700313E3C /* HiddenLayerDataSource.swift */; };
+		3FBC5ED32381E4FA00313E3C /* TextureLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5EAB2381E4FA00313E3C /* TextureLoader.swift */; };
+		3FBC5ED42381E4FA00313E3C /* UIImage+RawBytes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5EAC2381E4FA00313E3C /* UIImage+RawBytes.swift */; };
+		3FBC5ED52381E4FA00313E3C /* Float16.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5EAD2381E4FA00313E3C /* Float16.swift */; };
+		3FBC5EF42381E4FA00313E3C /* UIImage+MTLTexture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5ECF2381E4FA00313E3C /* UIImage+MTLTexture.swift */; };
+		3FBC5EF52381E4FA00313E3C /* MTLBuffer+Array.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5ED02381E4FA00313E3C /* MTLBuffer+Array.swift */; };
+		3FBC5EF62381E4FA00313E3C /* MTLTexture+Array.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5ED12381E4FA00313E3C /* MTLTexture+Array.swift */; };
+		3FBC5EF72381E4FA00313E3C /* MPSImage+Floats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5ED22381E4FA00313E3C /* MPSImage+Floats.swift */; };
+		3FBC5EFE2381ECEF00313E3C /* Random.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FBC5EFD2381ECEF00313E3C /* Random.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +42,24 @@
 		3FBC5E4B2381D34500313E3C /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		3FBC5E4E2381D34500313E3C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		3FBC5E502381D34500313E3C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		3FBC5E572381D3D700313E3C /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		3FBC5E5A2381E29100313E3C /* SeedableRandomNumberGenerator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SeedableRandomNumberGenerator.swift; sourceTree = "<group>"; };
+		3FBC5E5B2381E29100313E3C /* Distributions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Distributions.swift; sourceTree = "<group>"; };
+		3FBC5E5C2381E29100313E3C /* Common.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
+		3FBC5E5D2381E29100313E3C /* KernelDensityEstimation.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KernelDensityEstimation.swift; sourceTree = "<group>"; };
+		3FBC5E622381E2A700313E3C /* Config.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		3FBC5E632381E2A700313E3C /* Layers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Layers.swift; sourceTree = "<group>"; };
+		3FBC5E642381E2A700313E3C /* Utils.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
+		3FBC5E652381E2A700313E3C /* NetworkDataSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NetworkDataSource.swift; sourceTree = "<group>"; };
+		3FBC5E662381E2A700313E3C /* HiddenLayerDataSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HiddenLayerDataSource.swift; sourceTree = "<group>"; };
+		3FBC5EAB2381E4FA00313E3C /* TextureLoader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TextureLoader.swift; sourceTree = "<group>"; };
+		3FBC5EAC2381E4FA00313E3C /* UIImage+RawBytes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIImage+RawBytes.swift"; sourceTree = "<group>"; };
+		3FBC5EAD2381E4FA00313E3C /* Float16.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Float16.swift; sourceTree = "<group>"; };
+		3FBC5ECF2381E4FA00313E3C /* UIImage+MTLTexture.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIImage+MTLTexture.swift"; sourceTree = "<group>"; };
+		3FBC5ED02381E4FA00313E3C /* MTLBuffer+Array.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MTLBuffer+Array.swift"; sourceTree = "<group>"; };
+		3FBC5ED12381E4FA00313E3C /* MTLTexture+Array.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MTLTexture+Array.swift"; sourceTree = "<group>"; };
+		3FBC5ED22381E4FA00313E3C /* MPSImage+Floats.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MPSImage+Floats.swift"; sourceTree = "<group>"; };
+		3FBC5EFD2381ECEF00313E3C /* Random.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = Random.swift; path = ../../../../.Trash/Random.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,6 +92,16 @@
 		3FBC5E412381D34300313E3C /* ThesisProject */ = {
 			isa = PBXGroup;
 			children = (
+				3FBC5EAD2381E4FA00313E3C /* Float16.swift */,
+				3FBC5ED22381E4FA00313E3C /* MPSImage+Floats.swift */,
+				3FBC5ED02381E4FA00313E3C /* MTLBuffer+Array.swift */,
+				3FBC5ED12381E4FA00313E3C /* MTLTexture+Array.swift */,
+				3FBC5EAB2381E4FA00313E3C /* TextureLoader.swift */,
+				3FBC5ECF2381E4FA00313E3C /* UIImage+MTLTexture.swift */,
+				3FBC5EAC2381E4FA00313E3C /* UIImage+RawBytes.swift */,
+				3FBC5EFD2381ECEF00313E3C /* Random.swift */,
+				3FBC5E592381E29100313E3C /* SwiftStats */,
+				3FBC5E562381D3B900313E3C /* NNCryptoKit */,
 				3FBC5E422381D34300313E3C /* AppDelegate.swift */,
 				3FBC5E442381D34300313E3C /* SceneDelegate.swift */,
 				3FBC5E462381D34300313E3C /* ContentView.swift */,
@@ -73,6 +119,30 @@
 				3FBC5E4B2381D34500313E3C /* Preview Assets.xcassets */,
 			);
 			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		3FBC5E562381D3B900313E3C /* NNCryptoKit */ = {
+			isa = PBXGroup;
+			children = (
+				3FBC5E572381D3D700313E3C /* Model.swift */,
+				3FBC5E632381E2A700313E3C /* Layers.swift */,
+				3FBC5E642381E2A700313E3C /* Utils.swift */,
+				3FBC5E622381E2A700313E3C /* Config.swift */,
+				3FBC5E652381E2A700313E3C /* NetworkDataSource.swift */,
+				3FBC5E662381E2A700313E3C /* HiddenLayerDataSource.swift */,
+			);
+			path = NNCryptoKit;
+			sourceTree = "<group>";
+		};
+		3FBC5E592381E29100313E3C /* SwiftStats */ = {
+			isa = PBXGroup;
+			children = (
+				3FBC5E5A2381E29100313E3C /* SeedableRandomNumberGenerator.swift */,
+				3FBC5E5B2381E29100313E3C /* Distributions.swift */,
+				3FBC5E5C2381E29100313E3C /* Common.swift */,
+				3FBC5E5D2381E29100313E3C /* KernelDensityEstimation.swift */,
+			);
+			path = SwiftStats;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -147,8 +217,26 @@
 			buildActionMask = 2147483647;
 			files = (
 				3FBC5E432381D34300313E3C /* AppDelegate.swift in Sources */,
+				3FBC5E5E2381E29100313E3C /* SeedableRandomNumberGenerator.swift in Sources */,
+				3FBC5ED32381E4FA00313E3C /* TextureLoader.swift in Sources */,
+				3FBC5E672381E2A700313E3C /* Config.swift in Sources */,
+				3FBC5E682381E2A700313E3C /* Layers.swift in Sources */,
+				3FBC5ED52381E4FA00313E3C /* Float16.swift in Sources */,
 				3FBC5E452381D34300313E3C /* SceneDelegate.swift in Sources */,
 				3FBC5E472381D34300313E3C /* ContentView.swift in Sources */,
+				3FBC5E582381D3D700313E3C /* Model.swift in Sources */,
+				3FBC5E6A2381E2A700313E3C /* NetworkDataSource.swift in Sources */,
+				3FBC5E692381E2A700313E3C /* Utils.swift in Sources */,
+				3FBC5EF62381E4FA00313E3C /* MTLTexture+Array.swift in Sources */,
+				3FBC5E5F2381E29100313E3C /* Distributions.swift in Sources */,
+				3FBC5E612381E29100313E3C /* KernelDensityEstimation.swift in Sources */,
+				3FBC5EF52381E4FA00313E3C /* MTLBuffer+Array.swift in Sources */,
+				3FBC5ED42381E4FA00313E3C /* UIImage+RawBytes.swift in Sources */,
+				3FBC5E6B2381E2A700313E3C /* HiddenLayerDataSource.swift in Sources */,
+				3FBC5EF42381E4FA00313E3C /* UIImage+MTLTexture.swift in Sources */,
+				3FBC5E602381E29100313E3C /* Common.swift in Sources */,
+				3FBC5EF72381E4FA00313E3C /* MPSImage+Floats.swift in Sources */,
+				3FBC5EFE2381ECEF00313E3C /* Random.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
