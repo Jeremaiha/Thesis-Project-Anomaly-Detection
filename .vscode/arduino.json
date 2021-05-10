@@ -1,0 +1,5 @@
+{
+    "board": "arduino:avr:uno",
+    "sketch": "ThesisWearableProject/ArduinoController/ArduinoNode.ino",
+    "port": "/dev/cu.usbmodem1442201"
+}
