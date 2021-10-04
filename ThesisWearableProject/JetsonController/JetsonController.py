@@ -37,4 +37,4 @@ while True:
         arduino1.close()
         arduino2.close()
 
-# %% test
+# %% te
