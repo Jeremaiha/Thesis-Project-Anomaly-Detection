@@ -1,8 +1,13 @@
 {
 	"folders": [
-		{
-			"path": "."
-		}
-	],
-	"settings": {}
+        {
+            "path": "."
+        },
+        {
+            "path": "../../../../../Downloads/myo-raw-forked"
+        }
+    ],
+    "settings": {
+        "python.pythonPath": "/Users/gshiklov/.virtualenvs/ThesisProject_env/bin/python"
+    }
 }
