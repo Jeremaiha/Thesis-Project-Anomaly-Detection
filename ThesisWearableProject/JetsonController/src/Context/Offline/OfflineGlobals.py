@@ -48,7 +48,7 @@ def read_all_offline_data(client) -> Future:
 
 def computeStatistics(futureDF=None):
     # pandas_df = futureDF.compute('threads')
-    pandas_df = pd.read_csv('./v2-office-walk.csv')
+    pandas_df = pd.read_csv('./v2-office-walk')
     print(pandas_df.head())
 
     return
