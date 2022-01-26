@@ -70,4 +70,4 @@ def computeStatistics(futureDF=None):
     plt.show()
 
 #%%%
-computeStatistics()
+# computeStatistics()

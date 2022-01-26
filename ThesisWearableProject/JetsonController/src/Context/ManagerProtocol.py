@@ -13,6 +13,11 @@ class ManagerProtocol(abc.ABC):
     
     @classmethod
     @abc.abstractmethod
+    def _run(self) -> None:
+        pass
+
+    @classmethod
+    @abc.abstractmethod
     def _restart(self) -> None:
         pass
     

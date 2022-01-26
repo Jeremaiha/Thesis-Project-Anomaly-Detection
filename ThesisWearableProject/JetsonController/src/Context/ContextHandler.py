@@ -1,11 +1,13 @@
 from enum import Enum
-
+import sys
 import dask
 from dask.distributed import Client
 from dask import delayed
 from dask.multiprocessing import get
 from .ManagerProtocol import *
 from Context.Offline.OfflineManager import OfflineManager
+from Context.Shared.SharedManager import SharedManager
+from Context.UserInterface.UserInterfaceHandler import UserInterfaceHandler
 
 
 class SystemOperabilityContext(Enum):
@@ -27,15 +29,27 @@ class ContextHandler(ManagerProtocol):
     def __init__(self):
         print('Setup connection..')
         self._client = Client(n_workers=4, timeout="5s")
-        self._offlineManager = OfflineManager(self._client)
+        # self._uiHandler = UserInterfaceHandler()
+        self._sharedManager = SharedManager()
+        # self._offlineManager = OfflineManager(self._client)
 
     def _start(self):
         print('Context Start')
-        self._offlineManager = OfflineManager(self._client)
-        self._offlineManager._start()
+        self._sharedManager._start()
+        # self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
+        # self._myo.connect()
+        # self._offlineManager = OfflineManager(self._client)
+        # self._offlineManager._start()
 
     def _run(self):
         print('Context run..')
+        self._sharedManager._run()
+        result = self._sharedManager.getData()
+        print('Result: ' + result)
+        # self._myo.run(1)
+        # value = self._myo.getMyoData()
+        # if value is not None:
+        #     print(value[0].head())
         # contextFuture = self._client.submit(processGlobal)
         # print(contextFuture.result())
 
