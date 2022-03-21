@@ -132,3 +132,11 @@ cython_debug/
 
 # PyCache
 **/__pycache__
+
+# CSV
+*.csv
+
+# Binary Files
+*.bin
+
+*.png

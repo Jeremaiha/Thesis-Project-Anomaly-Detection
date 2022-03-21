@@ -11,6 +11,7 @@ import numpy as np
 
 import serial
 from serial.tools.list_ports import comports
+import matplotlib.pyplot as plt
 
 # from common import *
 
@@ -200,6 +201,8 @@ class MyoRaw(object):
         self._data_emg = pd.DataFrame({'emg-1':[],'emg-2':[],'emg-3':[],'emg-4':[],'emg-5':[],'emg-6':[],'emg-7':[],'emg-8':[]})
         self._data_motion = pd.DataFrame({'qut-1':[],'quat-i':[],'quat-j':[],'quat-k':[],'gyr-x':[],'gyr-y':[],'gyr-z':[], 'acc-x':[], 'acc-y':[],'acc-z':[]})
         
+        self._temp = pd.DataFrame([], columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8'])
+
         self._init_frames()
         
 
@@ -239,7 +242,23 @@ class MyoRaw(object):
     def run(self, timeout=None):
         # self.bt.recv_packet(timeout)
         dataFrame = self.bt.recv_packet(timeout)
-        
+        print('dataframe:')
+        self._data_emg.columns = ['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8']
+        self._data_motion.columns = ['qut-1','quat-i','quat-j','quat-k','gyr-x','gyr-y','gyr-z', 'acc-x', 'acc-y','acc-z']
+        # if len(self._data_emg) > 2:
+        #     print(self._data_motion.head())
+            
+        #  Save dataframe to csv, and run offline.
+        # print(self._data_emg)
+
+    def requestFrame(self):
+        if len(self._data_emg) > 5 and len(self._data_motion) > 5:
+            data_emg = self._data_emg.copy()
+            data_motion = self._data_motion.copy()
+            self._data_emg = self._data_emg[0:0]
+            self._data_motion = self._data_motion[0:0]
+            return [data_emg, data_motion]
+        return []
 
     def connect(self):
         ## stop everything from before
@@ -328,6 +347,7 @@ class MyoRaw(object):
                 moving = vals[8]
 
                 self._data_emg = pd.DataFrame(np.insert(self._data_emg.values, len(self._data_emg.index), values=vals[:8], axis=0))
+                # self._temp = pd.DataFrame(vals[:8], columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8'])
 
                 self.on_emg(emg, moving)
             elif attr == 0x1c:

@@ -1,11 +1,15 @@
 #%%
 import scipy.stats as stats
 import pandas as pd
+import numpy as np
+
 
 #%%
-data = pd.read_csv('./Walk/Walk_Slow_Clear_Surface_No_Steep.csv')
-data['fsr-1'].rolling(window=2000).mean().plot()
-
+# data = pd.read_csv('./Walk/Walk_Slow_Clear_Surface_No_Steep.csv')
+data = pd.read_csv('./Walk/test-data.csv')
+data['fsr[1]'].plot()
+data['fsr[1]'].rolling(window=1000).mean().plot()
+data = data.rolling(window=20).mean().dropna()
 #%%
 def grubbs_stat(y):
     std_dev = np.std(y)
@@ -40,15 +44,16 @@ def ESD_Test(input_series, alpha, max_outliers):
         print('check - ')
         result_data = np.delete(result_data, max_index)
         print('check - ')
-
+        return max_index
 
 #%%
-frame = data.iloc[40000:50000].copy()
-frame['fsr-1'].plot()
+frame = data.copy()
+frame = data.iloc[40000:60000].copy()
+frame['fsr[1]'].plot()
 frame = frame.reset_index()
 
-ESD_Test(frame['fsr-1'], 0.05, 1)
+print(ESD_Test(frame['fsr[1]'], 0.05, 1))
 
 # %%
-data['fsr-1'].iloc[41000:41200].plot()
+data['fsr[1]'].iloc[71600:73000].plot()
 # %%

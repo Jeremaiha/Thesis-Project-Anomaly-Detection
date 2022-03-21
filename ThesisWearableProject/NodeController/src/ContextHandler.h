@@ -2,7 +2,6 @@
 #define CONTEXTHANDLER_H
 
 #include "SDHandler/SDManager.h"
-#include "CacheHandler/CacheManager.h"
 #include "CacheHandler/CacheHandler.h"
 #include "Toolbox/TimeHandler.h"
 #include "Toolbox/DMAHandler.h"
@@ -17,7 +16,6 @@ private:
     DMAHandler* dmaHandler;
     TimeHandler timeHandler;
     SDManager sdManager;
-    CacheManager cacheManager;
     uint32_t index = 0;
     IntervalTimer PIT_readSensors;
     IntervalTimer PIT_sdWrite;

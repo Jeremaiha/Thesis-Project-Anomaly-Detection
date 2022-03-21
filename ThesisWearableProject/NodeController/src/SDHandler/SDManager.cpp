@@ -17,7 +17,6 @@ SDManager::SDManager()
     countSDWrites = 0;
     recordFileName = NULL;
     recordHeader = NULL;
-    writeHandlerList = NULL;
 }
 
 void SDManager::setup() {
@@ -38,7 +37,7 @@ void SDManager::initializeSD() {
     if (!SD.begin(BUILTIN_SDCARD))
     {
         Serial.println("Could not initialize.");
-        // SD.initErrorHalt();
+        return;
     } else {
         Serial.println("Card initialized.");
     }
@@ -51,17 +50,7 @@ void SDManager::tryWrite(SensorsData* storage, uint16_t length) {
     if (storage == NULL) {
         return;
     }
-    /*
-    static WriteHandler *writeHandler = NULL;
-    if (writeHandler != NULL) {
-        free(writeHandler);
-    } 
-    writeHandler = new WriteHandler();
-    
-    writeHandler->setup(SD_Mutex, storage, length, currentRecordFileName);
-    writeHandler->start();
-
-    */
+  
     int sizewritten = 0;
     File file = SD.open(currentRecordFileName, O_WRITE | O_CREAT);
     for (int16_t index = 0; index < length; index++) {
@@ -78,9 +67,6 @@ void SDManager::updateRecordCountIfNeeded() {
         recordsCounter = 0;        
     }
 
-    // if (currentRecordFileName != NULL) {
-    //     free(currentRecordFileName);
-    // }
     static bool shouldRenameRecord = true;
     if (shouldRenameRecord) {
         int recordsCounterCopy = counterOfFiles;
@@ -89,12 +75,15 @@ void SDManager::updateRecordCountIfNeeded() {
         String strResult = "";
         String recordCountStr = String(recordsCounterCopy, DEC);
         strResult = prefix + recordCountStr + postfix;
+        if (currentRecordFileName) {
+            free(currentRecordFileName);    
+        }
         currentRecordFileName = StrToCharArr(strResult);
         shouldRenameRecord = false;
     }
     // Test Required..
     int batchesLimitPerFile = 3;
-    counterOfFiles += 1;
+    counterOfFiles = counterOfFiles + 1;
     if (counterOfFiles%batchesLimitPerFile == 0) {
         shouldRenameRecord = true;
     }

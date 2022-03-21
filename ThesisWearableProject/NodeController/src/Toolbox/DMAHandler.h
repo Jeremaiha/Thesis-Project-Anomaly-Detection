@@ -19,10 +19,6 @@ private:
     DMAHandler(const DMAHandler &dmaHandler);
     const DMAHandler &operator=(const DMAHandler &dmaHandler);
 
-    // ChannelsCfg order must be {CH1, CH2, CH3, CH0 }, adcbuffer output will be CH0, CH1, CH2, CH3
-    // Order must be {Second . . . . . . . . First} no matter the number of channels used.
-
-
 public:
     
     static void setup(); // TODO: should allow once

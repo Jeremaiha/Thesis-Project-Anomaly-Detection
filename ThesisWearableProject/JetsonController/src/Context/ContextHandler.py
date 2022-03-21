@@ -6,9 +6,10 @@ from dask import delayed
 from dask.multiprocessing import get
 from .ManagerProtocol import *
 from Context.Offline.OfflineManager import OfflineManager
+from Context.Online.OnlineManager import OnlineManager
 from Context.Shared.SharedManager import SharedManager
 from Context.UserInterface.UserInterfaceHandler import UserInterfaceHandler
-
+# from Context.Online.OnlineManager import OnlineManager
 
 class SystemOperabilityContext(Enum):
     Offline = 0 # Exe.
@@ -40,12 +41,28 @@ class ContextHandler(ManagerProtocol):
         # self._myo.connect()
         # self._offlineManager = OfflineManager(self._client)
         # self._offlineManager._start()
+        self._onlineManager = OnlineManager()
+        self._onlineManager._start()
 
     def _run(self):
         print('Context run..')
         self._sharedManager._run()
         result = self._sharedManager.getData()
-        print('Result: ' + result)
+        if len(result) > 0 and result.shape[0] > 0:
+            self._onlineManager._run(result['piezo'])
+        
+        print('Result:')
+        print(result)
+
+        if self._onlineManager.getResource():
+            # Found anomalous event
+            # self._uiHandler.run('Anomaly')
+            print('Anomaly detected')
+        else:
+            # self._uiHandler.run('Activity')
+            print('Activity detected')
+        
+
         # self._myo.run(1)
         # value = self._myo.getMyoData()
         # if value is not None:
@@ -63,27 +80,5 @@ class ContextHandler(ManagerProtocol):
     def __del__(self):
         print('Context Destructor - End')
         # self._client.shutdown()
-    
-
-    # def getPortPrefixByPlatform():
-    #     return 'ttyACM' if platform.system() == 'Linux' else 'cu.usbmodem'
-    #     # return 'ttyACM' if IS_SoM else 'cu.usbmodem'
-
-    # def find_teensy(serial_number = None, baud_rate=9600, timeout=3):
-    #     ports = list(serial.tools.list_ports.comports())
-        
-    #     if serial_number == None:
-    #         for port in ports:
-    #             if str.__contains__(str(port.device), getPortPrefixByPlatform()):
-    #                 return serial.Serial(port.device)
-    #         raise IOError("Could not find any USB - is it plugged in?")
-
-    #     for port in ports:
-    #         if str.__contains__(str(port.device), serial_number):
-    #             return serial.Serial(port.device)
-    #     raise IOError("Could not find an Teensy 3.6 - is it plugged in?")
-
-    #     targetController = find_teensy(baud_rate=115200, timeout = 3)
-
 
 # End

@@ -12,7 +12,6 @@ ByteBuffer send_buffer;
 ContextHandler::ContextHandler() {
     // while(!Serial);
     Serial.begin(115200);
-    // Serial.begin(2000000);
     dmaHandler = DMAHandler::shared();
 }
 
@@ -20,20 +19,19 @@ void ContextHandler::staticReadSensorsInterrupt() {
     static unsigned long counter = 0;
     noInterrupts();
 
-    // Logger::shared()->log("did readSensorsInterrupt from PIT");
     SensorsData currentStorage = CacheHandler::requestStorageRef();
     DMAHandler::sampleToStorage(currentStorage);
     
-    currentStorage.timestampSeconds = TimeInSec;
-    currentStorage.timestampMicros = counter;
+    // currentStorage.timestampSeconds = TimeInSec;
+    // currentStorage.timestampMicros = counter;
     
-    CacheHandler::saveToCache(currentStorage);
+    // CacheHandler::saveToCache(currentStorage);
     
     // update buffer with storage
     send_buffer.putInt(currentStorage.piezo);
-    for (int index = 0; index < 8; index++) {        
-        send_buffer.putInt(currentStorage.fsrs[index]);
-    }
+    // for (int index = 0; index < 8; index++) {        
+    //     send_buffer.putInt(currentStorage.fsrs[index]);
+    // }
     // 
     if (counter > UINT64_MAX - 2) {
         counter = 0;
@@ -54,13 +52,9 @@ void ContextHandler::staticWriteSDInterrupt() {
 }
 
 void ContextHandler::staticWriteSerialInterrupt() {
-    noInterrupts();
-
     if (!serial.isBusySending()) {
         serial.sendSerialPacket(&send_buffer);
     }
-
-    interrupts();
 }
 
 void ContextHandler::staticBlinkLed() {
@@ -81,7 +75,7 @@ void ContextHandler::setup() {
 
     PIT_readSensors.begin(staticReadSensorsInterrupt, 125);
     PIT_sdWrite.begin(staticWriteSDInterrupt, 500);
-    PIT_serialWrite.begin(staticWriteSerialInterrupt, 500);
+    PIT_serialWrite.begin(staticWriteSerialInterrupt, 2000);
     PIT_blink.begin(staticBlinkLed, 500000); // half second
 }
 
@@ -97,6 +91,4 @@ void ContextHandler::loop() {
     return;
 }
 
-ContextHandler::~ContextHandler() {
-    free(logger);
-}
+ContextHandler::~ContextHandler() { }

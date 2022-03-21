@@ -2,7 +2,7 @@
 #include <Arduino.h>
 
 
-const byte Fsr_Count = 16;
+const byte Fsr_Count = 8;
 const byte Accelerometer_Dim = 3;
 
 struct SensorsData
@@ -17,11 +17,11 @@ struct SensorsData
     SensorsData() { } // Empty for a reason of less computability.
 
     SensorsData(const SensorsData& other) {
-        deep_copy();
+        deep_copy(other);
     }
 
     const SensorsData &operator=(const SensorsData &other) {
-        deep_copy();
+        deep_copy(other);
         return *this;
     }
 

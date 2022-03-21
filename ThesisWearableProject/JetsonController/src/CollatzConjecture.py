@@ -29,7 +29,7 @@ def collatz(num):
 # num = int(input('Input an integer: '))
 # collatz(num)
 index = 0
-for index in range(100):
-    collatz(math.pow(5, index))
+for index in range(5):
+    collatz(math.pow(3, index))
 
 # %%
