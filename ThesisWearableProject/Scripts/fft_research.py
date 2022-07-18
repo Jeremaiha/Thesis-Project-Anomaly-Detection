@@ -10,21 +10,22 @@ Original file is located at
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import time
 
 plt.rcParams['figure.figsize'] = [16, 12]
 plt.rcParams.update({'font.size':10})
 #%%
-df = pd.read_csv('./v2-walkWithHit_20thSecond.csv')
+df = pd.read_csv('./04_Office_Walk.csv')
 
-df['fsr-1'].rolling(window=1000).mean().plot()
+# df['fsr-1'] = df['fsr-1'].rolling(window=200).mean().dropna()
 
 #%%
 # f = df['fsr-1'].iloc[40000:41000].astype(np.float32).to_numpy()
-f = df['fsr-1'].iloc[38000:39000].astype(np.float32).to_numpy()
+f = df['fsr-1'].iloc[22000:24000].astype(np.float32).to_numpy()
 
 #%%
 # Create signal with two frequencies
-dt = 0.001
+dt = 0.0005
 t = np.arange(0, 1, dt)
 # f = np.sin(2*np.pi*50*t) + np.sin(2*np.pi*120*t)
 f_clean = f
@@ -34,13 +35,14 @@ plt.plot(t, f, color='c', LineWidth=1.5, label='Noisy')
 plt.plot(t, f_clean, color='k', LineWidth=2, label='Clean')
 plt.xlim(t[0], t[-1])
 plt.legend()
-
+start = time.time()
 n = len(t)
 fhat = np.fft.fft(f, n)
 PSD = fhat * np.conj(fhat) / n # Power Spectral Density
 freq = (1/(dt*n)) * np.arange(n)
 L = np.arange(1, np.floor(n/2), dtype='int')
-
+end = time.time()
+print("The time of execution of above program is :", end-start)
 fig, axs = plt.subplots(2, 1)
 plt.sca(axs[0])
 plt.plot(t, f, color='c', LineWidth=1.5, label='Noisy')
@@ -55,15 +57,17 @@ plt.legend()
 
 plt.show()
 #%%
+start = time.time()
 indices = PSD > 100
 PSDClean = PSD * indices
 fhat = indices * fhat
 ffilt = np.fft.ifft(fhat)
-
+end = time.time()
+print("The time of execution of above program is :", end-start)
 fig, axs = plt.subplots(3, 1)
 
 plt.sca(axs[0])
-plt.plot(t, f, color='c', LineWidth=1.5, label='Noisy')
+# plt.plot(t, f, color='c', LineWidth=1.5, label='Noisy')
 plt.plot(t, f_clean, color='k', LineWidth=2, label='Clean')
 plt.xlim(t[0], t[-1])
 plt.legend()
@@ -83,4 +87,6 @@ plt.legend()
 plt.show()
 
 
+# %%
+df['fsr-1'].iloc[21800:23800].plot()
 # %%

@@ -77,14 +77,15 @@ volatile void DMAHandler::sampleToStorage(SensorsData &storage) {
     float voltage = 3.3;
     uint32_t MaxValue = adc->adc0->getMaxValue();
 
-    storage.piezo            = adc->analogRead(adc_pins_piezos[0] * voltage / MaxValue) ; // Piezo
-    storage.accelerometer[0] = adc->analogRead(adc_pins_acc[0] * voltage / MaxValue); // X
-    storage.accelerometer[1] = adc->analogRead(adc_pins_acc[1] * voltage / MaxValue); // Y
-    storage.accelerometer[2] = adc->analogRead(adc_pins_acc[2] * voltage / MaxValue); // Z
+    storage.piezo            = (uint16_t) (adc->analogRead(adc_pins_piezos[0])) ; // Piezo
+    // storage.accelerometer[0] = adc->analogRead(adc_pins_acc[0] * voltage / MaxValue); // X
+    // storage.accelerometer[1] = adc->analogRead(adc_pins_acc[1] * voltage / MaxValue); // Y
+    // storage.accelerometer[2] = adc->analogRead(adc_pins_acc[2] * voltage / MaxValue); // Z
 
-    const byte ADC_MAX_FSR = sizeof(adc_pins_fsrs) / sizeof(*adc_pins_fsrs); // 12
+    // const byte ADC_MAX_FSR = sizeof(adc_pins_fsrs) / sizeof(*adc_pins_fsrs); // 12
+    const byte ADC_MAX_FSR = 8;
     for (byte fsrIndex = 0; fsrIndex < ADC_MAX_FSR; fsrIndex++) {
-        storage.fsrs[fsrIndex] = adc->analogRead(adc_pins_fsrs[fsrIndex] * voltage / MaxValue);
+        storage.fsrs[fsrIndex] = (uint16_t) (adc->analogRead(adc_pins_fsrs[fsrIndex]));
     }
 }
 

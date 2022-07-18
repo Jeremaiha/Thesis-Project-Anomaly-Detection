@@ -2,6 +2,7 @@
 # Offline Globals,
 #   - Load data files.
 #   - 
+#%%
 import sys, os
 import pandas as pd
 import glob
@@ -9,8 +10,24 @@ import glob
 import dask
 import dask.dataframe as dd
 from dask.distributed import Future
+#%%
+# df = pd.DataFrame({'team': ['D', 'D', 'E', 'E'],
+#                    'points': [6, 4, 4, 7],
+#                    'rebounds': [15, 18, 9, 12]})
 
+# # df.to_csv('./existing.csv', mode='w', index=True, header=True)
+# df.to_csv('./existing.csv', mode='a', index=True, header=False)
+# #%%
 
+# try:
+#     pd.read_csv('./Data1/existing.csv')
+#     df.to_csv('./Data1/existing.csv', mode='a', index=True, header=False)
+# except:
+#     df.to_csv('./Data1/existing.csv', mode='w', index=True, header=True)
+
+# #%%
+# df
+#%%
 def read_all_offline_data(client) -> Future:
     
     full_path = path = os.getcwd()

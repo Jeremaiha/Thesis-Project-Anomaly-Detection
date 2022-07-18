@@ -10,8 +10,8 @@ class Microcontroller(ManagerProtocol):
 
     def __init__(self):
         print('Setup..')
-        self._Cache_Limit = 50
-        self._cache = pd.DataFrame([], columns=['piezo'])
+        self._Cache_Limit = 2000
+        self._cache = pd.DataFrame([], columns=['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8'])
         self._frame = self._cache.copy()
         self._cache_list = []
 
@@ -24,7 +24,7 @@ class Microcontroller(ManagerProtocol):
     def _run(self):
         print('run')
         result = self.unfold_packet()
-        print('ulfoded: ' + str(result))
+        print('ulfolded: ' + str(result))
         result = self.convert_packet_to_data(result)
         print('convert packet to data: ' + str(result))
         self.convert_data_frame(result)
@@ -33,7 +33,7 @@ class Microcontroller(ManagerProtocol):
     def _restart(self):
         print('restart')
 
-    def requestFrame(self):
+    def requestFrame(self):        
         return self._frame
         # return ['self._frame', 'test', 'frame']
 
@@ -63,16 +63,21 @@ class Microcontroller(ManagerProtocol):
         packet_len = len(packet)
         fsrs = []
         if packet_len >= 4:
-            for index in range(0, packet_len-9, 9):
+            for index in range(0, packet_len-18, 18):
                 
                 piezo = self.intFromBytes(bytearray([packet[index], packet[index+1]]))
                 fsrs.append(self.intFromBytes(bytearray([packet[index+2], packet[index+3]])))
                 fsrs.append(self.intFromBytes(bytearray([packet[index+4], packet[index+5]])))
                 fsrs.append(self.intFromBytes(bytearray([packet[index+6], packet[index+7]])))
                 fsrs.append(self.intFromBytes(bytearray([packet[index+8], packet[index+9]])))
+                fsrs.append(self.intFromBytes(bytearray([packet[index+10], packet[index+11]])))
+                fsrs.append(self.intFromBytes(bytearray([packet[index+12], packet[index+13]])))
+                fsrs.append(self.intFromBytes(bytearray([packet[index+14], packet[index+15]])))
+                fsrs.append(self.intFromBytes(bytearray([packet[index+16], packet[index+17]])))
 
                 # result.append([piezo, fsrs[0], fsrs[1], fsrs[2], datetime.timestamp(datetime.now())])
-                result.append([piezo, datetime.timestamp(datetime.now())])
+                result.append([piezo, fsrs[0], fsrs[1], fsrs[2], fsrs[3], fsrs[4], fsrs[5], fsrs[6], fsrs[7], datetime.timestamp(datetime.now())])
+                # result.append([piezo, fsrs[0], fsrs[1], datetime.timestamp(datetime.now())])
 
         return result
 
@@ -85,11 +90,11 @@ class Microcontroller(ManagerProtocol):
             self._cache_list.extend(data)
         else: # Once got to limit,
             self._cache = self._frame.copy()
-            self._frame = pd.DataFrame(self._cache_list, columns=['piezo', 'Timestamp'])
-            
+            self._frame = pd.DataFrame(self._cache_list, columns=['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8', 'Timestamp'])
+            self._frame.to_csv('./frame.csv', index=False)
             self._cache_list = data
         
-        self._cache = pd.DataFrame(self._cache_list, columns=['piezo', 'Timestamp'])
+        self._cache = pd.DataFrame(self._cache_list, columns=['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8', 'Timestamp'])
         self._cache = self._cache.astype('float')
 
     def getPortPrefixByPlatform(self):

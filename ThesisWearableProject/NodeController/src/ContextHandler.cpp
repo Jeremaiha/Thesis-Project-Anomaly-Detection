@@ -29,9 +29,9 @@ void ContextHandler::staticReadSensorsInterrupt() {
     
     // update buffer with storage
     send_buffer.putInt(currentStorage.piezo);
-    // for (int index = 0; index < 8; index++) {        
-    //     send_buffer.putInt(currentStorage.fsrs[index]);
-    // }
+    for (int index = 0; index < 8; index++) {        
+        send_buffer.putInt(currentStorage.fsrs[index]);
+    }
     // 
     if (counter > UINT64_MAX - 2) {
         counter = 0;

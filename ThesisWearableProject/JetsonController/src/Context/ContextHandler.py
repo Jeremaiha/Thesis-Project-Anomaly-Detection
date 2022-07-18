@@ -29,7 +29,6 @@ class ContextHandler(ManagerProtocol):
 
     def __init__(self):
         print('Setup connection..')
-        self._client = Client(n_workers=4, timeout="5s")
         # self._uiHandler = UserInterfaceHandler()
         self._sharedManager = SharedManager()
         # self._offlineManager = OfflineManager(self._client)
@@ -39,17 +38,19 @@ class ContextHandler(ManagerProtocol):
         self._sharedManager._start()
         # self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
         # self._myo.connect()
-        # self._offlineManager = OfflineManager(self._client)
-        # self._offlineManager._start()
+        self._offlineManager = OfflineManager()
+        self._offlineManager._start()
         self._onlineManager = OnlineManager()
         self._onlineManager._start()
 
     def _run(self):
         print('Context run..')
         self._sharedManager._run()
-        result = self._sharedManager.getData()
-        if len(result) > 0 and result.shape[0] > 0:
-            self._onlineManager._run(result['piezo'])
+        # result = self._sharedManager.getData()
+        result = self._sharedManager.getDictOfData()
+        if len(result) > 0:
+            self._offlineManager._run(result)
+            # self._onlineManager._run(result)
         
         print('Result:')
         print(result)
@@ -72,10 +73,9 @@ class ContextHandler(ManagerProtocol):
 
     def _restart(self):
         print('Context Restart')
-        self._client.restart()
 
     def _stop(self):
-        self._client.close()
+        print('stop')
 
     def __del__(self):
         print('Context Destructor - End')

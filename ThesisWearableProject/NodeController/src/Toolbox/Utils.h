@@ -7,7 +7,7 @@ const byte Accelerometer_Dim = 3;
 
 struct SensorsData
 {
-    uint16_t piezo;    
+    uint16_t piezo;
     uint16_t accelerometer[Accelerometer_Dim];
     uint16_t fsrs[Fsr_Count];
 

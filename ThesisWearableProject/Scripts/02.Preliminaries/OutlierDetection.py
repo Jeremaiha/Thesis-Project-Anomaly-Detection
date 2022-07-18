@@ -55,5 +55,5 @@ frame = frame.reset_index()
 print(ESD_Test(frame['fsr[1]'], 0.05, 1))
 
 # %%
-data['fsr[1]'].iloc[71600:73000].plot()
+data['fsr[1]'].iloc[56350:57375].plot()
 # %%

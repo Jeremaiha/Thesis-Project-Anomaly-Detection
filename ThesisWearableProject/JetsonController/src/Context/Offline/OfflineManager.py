@@ -6,53 +6,48 @@ import dask
 import dask.dataframe as dd
 from dask.multiprocessing import get
 from ..Shared import SharedManager
-from ..Shared.MLManager import *
 from ..Shared.PreprocessManager import *
 from ..ManagerProtocol import ManagerProtocol
 from .OfflineGlobals import *
 from dask.distributed import fire_and_forget
-
+import math
 
 class OfflineManager(ManagerProtocol):
 
     # Fields
-    # _sharedManager: SharedManager
-    # Life-Cycle
-    # _mlManager = MLManager.MLManager()
-    _futures = []
     
-    def __init__(self, client):
+    _myo_key = 'Myo'
+    _microcontroller_key = 'Teensy'
+    _data_by_key = None
+    _storage_limit_by_node = {}
+
+    # Life-Cycle
+
+    def __init__(self):
         print('Offline Manager')
         full_path = os.path.realpath(__file__)
         self._dataDirectory = os.path.dirname(full_path) + '/Data/'
-        self._client = client
-        # self._preprocessManager = PreprocessManager(client)
-        # self._mlManager = MLManager(client)
-
+      
+        self._storage_limit_by_node = dict.fromkeys([self._myo_key, self._microcontroller_key], 0)
+        self._storage_limit_by_node[self._myo_key] = 1280
+        self._storage_limit_by_node[self._microcontroller_key] = 2000
+    
     def _start(self):
         print('Started Offline Manager..')
-        futureReads = read_all_offline_data(self._client)
-        computeStatistics(futureReads)
-        preprocessed_df = self._client.gather(futurePreprocess)
-        # self._preprocessManager.start()
-        # self._mlManager.start()
-        # processML = self._client.submit(self.read_data)
-        # _futures.append(processML)
-        # self.run()
+        # futureReads = read_all_offline_data(self._client)
+        # computeStatistics(futureReads)
+        # preprocessed_df = self._client.gather(futurePreprocess)
+      
+    def _run(self, nodes_data_dict):
+        # For first run, initiate with new dict.
+        if self._data_by_key == None:
+            self._data_by_key = nodes_data_dict
+            return
 
-    def _run(self):
-        futureReads = read_all_offline_data(self._client)
-        futurePreprocess = self._preprocessManager.run(futureReads)
-
-        # preprocessed_df = futureReads
-        preprocessed_df = self._client.gather(futurePreprocess)
-        
-        print('Preprocessed Results')
-        print(type(preprocessed_df))
-        print(preprocessed_df)
-        print(preprocessed_df[['fsr[1]','fsr[2]']])
-
-        self._mlManager.run(preprocessed_df)
+        for node_key in nodes_data_dict.keys():
+            # if nodes_data_dict[node_key] == None:
+            self._handle_data_save(node_key, nodes_data_dict[node_key])
+            print('Handled' + node_key)
 
     def _restart(self):
         print('restart')
@@ -63,17 +58,39 @@ class OfflineManager(ManagerProtocol):
 
     # Features    
 
-    def getFutureTasks(self):
-        return _futures
+    def _handle_data_save(self, data_key, data):
+        # First initialization for specific table
+        print('Dict Offline:')
+        print(self._data_by_key)
+        print(data_key)
 
-    def computeML(self, result):
-        print('Compute ML..' + result)
+        try:
+            if self._data_by_key[data_key] == None:
+                self._data_by_key[data_key] = data
+                return
+        except:
+            print('Not none.')
 
-    def store(self, result):
-        print('Store..' + result)
+        # Append new data
+        self._data_by_key[data_key] = self._data_by_key[data_key].append(data)
+        
+        data_limit = 0
+        if data_key.__contains__(self._myo_key):
+            data_limit = self._storage_limit_by_node[self._myo_key]
+        elif data_key.__contains__(self._microcontroller_key):
+            data_limit = self._storage_limit_by_node[self._microcontroller_key]
 
-    def requestTaskGraph(self, inputData) -> dict:
-        return self._mlManager.requestTaskGraph(inputData)
+        if data_limit > 0 and len(self._data_by_key[data_key]) > data_limit:
+            csv_current_path = './' + data_key + '.csv'
+            try:
+                pd.read_csv(csv_current_path, nrows=1) # Check if exists to init first time the csv. Optimization: only first row. Later check with Data folder.
+                self._data_by_key[data_key].to_csv(csv_current_path, mode='a', index=True, header=False)
+            except:
+                self._data_by_key[data_key].to_csv(csv_current_path, mode='w', index=True, header=True)
+
+            self._data_by_key[data_key] = None
+
+##########
 
     def read_data(self):
         # Read all files in data-directory.

@@ -15,14 +15,13 @@ walk_frames.append(pd.read_csv('./Walk/02_Walk.csv'))
 walk_frames.append(pd.read_csv('./Walk/03_Office_Walk.csv'))
 walk_frames.append(pd.read_csv('./Walk/04_Office_Walk.csv'))
 walk_frames.append(pd.read_csv('./Walk/05_Travel.csv'))
-walk_frames.append(pd.read_csv('./Walk/Binary_standby.csv'))
+# walk_frames.append(pd.read_csv('./Walk/Binary_standby.csv'))
 
 
 #%%
-obj = walk_frames[5]
+obj = pd.read_csv('./Walk/04_Office_Walk.csv')
 # obj = preprocessTimestamp(obj)
-# print(obj.head())
-print(obj.dtypes)
+obj['fsr-3'].plot()
 #%% Rename and change
 
 # obj = obj.rename(columns={"Seconds": "Timestamp",
@@ -148,7 +147,7 @@ def preprocessTimestamp(df):
 
 # %% [3] View Time-Series Analysis
 # obj = walk_frames[3]
-computeSeasonalDecomposition(obj, column_key='fsr-6')
+computeSeasonalDecomposition(obj.iloc[28000:33000].rolling(window=200).mean().dropna(), column_key='fsr-2')
 
 # columns = pandas_df.columns
 
@@ -170,8 +169,9 @@ computeStatistics(noTimestampObj.iloc[20000:30000], key_method='kendall')
 
 # %% Prepare for autocorr
 # computeAutocorrelationStatistics(noTimestampObj.iloc[20000:30000])
-obj = noTimestampObj.iloc[20000:70000].copy()
-computeAutoCorrelation(obj, key='Acc-X')
+noTimestampObj['fsr-0'].iloc[10000:20000].plot()
+# obj = noTimestampObj.iloc[20000:70000].copy()
+# computeAutoCorrelation(obj, key='fsr-0')
 
 # %%
 from pandas.plotting import autocorrelation_plot
