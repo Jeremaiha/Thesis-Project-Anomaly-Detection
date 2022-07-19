@@ -17,27 +17,43 @@ class Microcontroller(ManagerProtocol):
 
 
     def _start(self):
-        self._targetController = self.find_teensy(baud_rate=115200, timeout = 3)
+        self._targetController = self.find_teensy(baud_rate=2000000, timeout = 3)
         print('Did set target controller - ')
         print(self._targetController)
     
     def _run(self):
         print('run')
         result = self.unfold_packet()
-        print('ulfolded: ' + str(result))
+        # print('ulfolded: ' + str(result))
         result = self.convert_packet_to_data(result)
-        print('convert packet to data: ' + str(result))
-        self.convert_data_frame(result)
-        print('convert data frame: ' + str(self._cache_list))
+        # print('convert packet to data: ' + str(result))
+        # self.convert_data_frame(result)
+        # print('convert data frame: ' + str(self._cache_list))
+        self.__save_data_to_frame(result)
         
     def _restart(self):
         print('restart')
 
     def requestFrame(self):        
-        return self._frame
+        result = self.__flush_data()
+        return result
+        # return self._frame
         # return ['self._frame', 'test', 'frame']
 
     # Features
+
+    def __flush_data(self):
+        current_frame = pd.DataFrame(self._cache_list, columns=['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8', 'Timestamp'])
+        self._cache_list = []
+        return current_frame
+
+    def __save_data_to_frame(self, data):
+        data_len = len(data)
+        if data_len == 0:
+            return
+        # Append new data
+        self._cache_list.extend(data)
+
 
     def unfold_packet(self):
         startMarker = 60

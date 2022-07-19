@@ -19,7 +19,7 @@ class Main(ManagerProtocol):
 
     def __init__(self):
         self.contextHandler = ContextHandler()
-        self.increment = 1
+        self.increment = 0.1
         self._restart()
 
     def _start(self) -> None:

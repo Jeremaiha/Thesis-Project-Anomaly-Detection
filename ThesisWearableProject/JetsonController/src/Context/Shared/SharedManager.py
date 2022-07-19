@@ -65,7 +65,10 @@ class SharedManager(ManagerProtocol):
     # Features
     def getDictOfData(self):
         print('Most recent read of all nodes')
-        return self._data_by_key
+        data_by_key = self._data_by_key.copy()
+        self._data_by_key = {}
+        self.init_data_dict()
+        return data_by_key
 
     def init_data_dict(self):
         keys = [self._Myo_Arm_R_emg_Key, self._Myo_Arm_R_motion_Key, self._Pants_Limb_R_Key]

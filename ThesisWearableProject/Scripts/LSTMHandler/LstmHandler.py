@@ -341,5 +341,5 @@ predictions, pred_losses = predict(model, test_normal_dataset)
 sns.distplot(pred_losses, bins=50, kde=True);
 # %%
 correct = sum(l <= THRESHOLD for l in pred_losses)
-print(f'Correct normal predictions: {correct}/{len(test_normal_dataset)}')
+print(f'Correct normal predictions: m {correct}/{len(test_normal_dataset)}')
 # %%

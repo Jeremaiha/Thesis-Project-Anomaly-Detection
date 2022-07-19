@@ -17,6 +17,7 @@ private:
     TimeHandler timeHandler;
     SDManager sdManager;
     uint32_t index = 0;
+    long baudrate = 2000000;
     IntervalTimer PIT_readSensors;
     IntervalTimer PIT_sdWrite;
     IntervalTimer PIT_serialWrite;

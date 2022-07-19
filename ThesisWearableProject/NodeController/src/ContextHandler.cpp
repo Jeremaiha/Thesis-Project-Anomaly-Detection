@@ -11,7 +11,7 @@ ByteBuffer send_buffer;
 
 ContextHandler::ContextHandler() {
     // while(!Serial);
-    Serial.begin(115200);
+    Serial.begin(this->baudrate);
     dmaHandler = DMAHandler::shared();
 }
 
@@ -64,7 +64,7 @@ void ContextHandler::staticBlinkLed() {
 }
 
 void ContextHandler::setup() {
-    serial.init(0, 115200);
+    serial.init(0, this->baudrate);
     send_buffer.init(BUFFER_SIZE);
 
     pinMode(sanityBlinkLed, OUTPUT);
