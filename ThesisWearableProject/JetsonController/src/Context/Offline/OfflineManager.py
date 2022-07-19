@@ -29,7 +29,7 @@ class OfflineManager(ManagerProtocol):
         self._dataDirectory = os.path.dirname(full_path) + '/Data/'
       
         self._storage_limit_by_node = dict.fromkeys([self._myo_key, self._microcontroller_key], 0)
-        self._storage_limit_by_node[self._myo_key] = 1280
+        self._storage_limit_by_node[self._myo_key] = 30
         self._storage_limit_by_node[self._microcontroller_key] = 2000
     
     def _start(self):

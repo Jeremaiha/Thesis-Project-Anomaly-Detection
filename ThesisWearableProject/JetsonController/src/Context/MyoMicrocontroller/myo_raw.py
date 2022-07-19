@@ -12,6 +12,7 @@ import numpy as np
 import serial
 from serial.tools.list_ports import comports
 import matplotlib.pyplot as plt
+from datetime import datetime
 
 # from common import *
 
@@ -198,12 +199,14 @@ class MyoRaw(object):
         self.pose_handlers = []
 
         self._Frame_Limit = 20
-        self._data_emg = pd.DataFrame({'emg-1':[],'emg-2':[],'emg-3':[],'emg-4':[],'emg-5':[],'emg-6':[],'emg-7':[],'emg-8':[]})
-        self._data_motion = pd.DataFrame({'qut-1':[],'quat-i':[],'quat-j':[],'quat-k':[],'gyr-x':[],'gyr-y':[],'gyr-z':[], 'acc-x':[], 'acc-y':[],'acc-z':[]})
+        # self._data_emg = pd.DataFrame({'emg-1':[],'emg-2':[],'emg-3':[],'emg-4':[],'emg-5':[],'emg-6':[],'emg-7':[],'emg-8':[]})
+        # self._data_motion = pd.DataFrame({'qut-1':[],'quat-i':[],'quat-j':[],'quat-k':[],'gyr-x':[],'gyr-y':[],'gyr-z':[], 'acc-x':[], 'acc-y':[],'acc-z':[]})
+        self._data_emg = []
+        self._data_motion = []
         
-        self._temp = pd.DataFrame([], columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8'])
+        # self._temp = pd.DataFrame([], columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8'])
 
-        self._init_frames()
+        # self._init_frames()
         
 
     def _init_frames(self):
@@ -215,8 +218,8 @@ class MyoRaw(object):
         self._cache_motion = self._data_motion.copy()
         self._cache_motion.columns = self._data_motion.columns
 
-        self._data_emg = pd.DataFrame({'emg-1':[],'emg-2':[],'emg-3':[],'emg-4':[],'emg-5':[],'emg-6':[],'emg-7':[],'emg-8':[]})
-        self._data_motion = pd.DataFrame({'qut-1':[],'quat-i':[],'quat-j':[],'quat-k':[],'gyr-x':[],'gyr-y':[],'gyr-z':[], 'acc-x':[], 'acc-y':[],'acc-z':[]})
+        self._data_emg = pd.DataFrame({'emg-1':[],'emg-2':[],'emg-3':[],'emg-4':[],'emg-5':[],'emg-6':[],'emg-7':[],'emg-8':[], 'Timestamp':0})
+        self._data_motion = pd.DataFrame({'qut-1':[],'quat-i':[],'quat-j':[],'quat-k':[],'gyr-x':[],'gyr-y':[],'gyr-z':[], 'acc-x':[], 'acc-y':[],'acc-z':[], 'Timestamp':0})
 
     def getMyoData(self):
         if ( self._cache_emg.shape[0] > self._Frame_Limit and self._cache_motion.shape[0] > self._Frame_Limit):
@@ -242,9 +245,9 @@ class MyoRaw(object):
     def run(self, timeout=None):
         # self.bt.recv_packet(timeout)
         dataFrame = self.bt.recv_packet(timeout)
-        print('dataframe:')
-        self._data_emg.columns = ['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8']
-        self._data_motion.columns = ['qut-1','quat-i','quat-j','quat-k','gyr-x','gyr-y','gyr-z', 'acc-x', 'acc-y','acc-z']
+        # print('dataframe:')
+        # self._data_emg.columns = ['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8']
+        # self._data_motion.columns = ['qut-1','quat-i','quat-j','quat-k','gyr-x','gyr-y','gyr-z', 'acc-x', 'acc-y','acc-z']
         # if len(self._data_emg) > 2:
         #     print(self._data_motion.head())
             
@@ -252,13 +255,15 @@ class MyoRaw(object):
         # print(self._data_emg)
 
     def requestFrame(self):
-        if len(self._data_emg) > 5 and len(self._data_motion) > 5:
-            data_emg = self._data_emg.copy()
-            data_motion = self._data_motion.copy()
-            self._data_emg = self._data_emg[0:0]
-            self._data_motion = self._data_motion[0:0]
-            return [data_emg, data_motion]
-        return []
+        data_emg = self._data_emg.copy()
+        data_motion = self._data_motion.copy()
+        df_emg = pd.DataFrame(data_emg, columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8', 'Timestamp'])
+        df_motion = pd.DataFrame(data_motion, columns=['qut-1','quat-i','quat-j','quat-k','gyr-x','gyr-y','gyr-z', 'acc-x', 'acc-y','acc-z', 'Timestamp'])
+        self._data_emg = []
+        self._data_motion = []
+        return [df_emg, df_motion]
+        # if len(self._data_emg) > 5 and len(self._data_motion) > 5:
+        # return []
 
     def connect(self):
         ## stop everything from before
@@ -346,7 +351,13 @@ class MyoRaw(object):
                 emg = vals[:8]
                 moving = vals[8]
 
-                self._data_emg = pd.DataFrame(np.insert(self._data_emg.values, len(self._data_emg.index), values=vals[:8], axis=0))
+                data = list(vals[:8])
+                data.append(datetime.timestamp(datetime.now()))
+                print('data:')
+                print(data)
+                if data != None:
+                    self._data_emg.extend([data])
+                # self._data_emg = pd.DataFrame(np.insert(self._data_emg.values, len(self._data_emg.index), values=vals[:8], axis=0))
                 # self._temp = pd.DataFrame(vals[:8], columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8'])
 
                 self.on_emg(emg, moving)
@@ -359,7 +370,13 @@ class MyoRaw(object):
                 print('accelerometer:' + str(acc))
                 print('gyro:' + str(gyro))
                 
-                self._data_motion = pd.DataFrame(np.insert(self._data_motion.values, len(self._data_motion.index), values=vals[:10], axis=0))
+                data = list(vals[:10])
+                data.append(datetime.timestamp(datetime.now()))
+                print('data:')
+                print(data)
+                if data != None:
+                    self._data_motion.extend([data])
+                # self._data_motion = pd.DataFrame(np.insert(self._data_motion.values, len(self._data_motion.index), values=vals[:10], axis=0))
                 self.on_imu(quat, acc, gyro)
             # elif attr == 0x23:
             #     typ, val, xdir = unpack('3B', pay)
@@ -372,11 +389,11 @@ class MyoRaw(object):
             #         self.on_pose(Pose(val))
             else:
                 print('data with unknown attr: %02X %s' % (attr, p))
-            print('Length emg:' + str(len(self._data_emg.index)) + 'Length motion:' + str(len(self._data_motion.index)))
+            # print('Length emg:' + str(len(self._data_emg.index)) + 'Length motion:' + str(len(self._data_motion.index)))
 
-            if self._Frame_Limit < len(self._data_emg.index) and self._Frame_Limit < len(self._data_motion.index):
-                print('Frame received')
-                self._init_frames()
+            # if self._Frame_Limit < len(self._data_emg.index) and self._Frame_Limit < len(self._data_motion.index):
+            #     print('Frame received')
+            #     self._init_frames()
                 
 
         self.bt.add_handler(handle_data)
