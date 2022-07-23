@@ -445,5 +445,14 @@ x = np.arange(0, 100, 0.01)
 y = expon.cdf(x, 0, 20)
 plt.plot(x, 1-y)
 # %%
-1-y
+dist_greatest = 1.004
+min_frame_score = -1
+epsilon = 1
+if dist_greatest >= 100:
+    min_frame_score = 0
+result = np.where(np.logical_and(x >= dist_greatest-epsilon, x <= dist_greatest+epsilon))
+if len(result[0])!=0:
+    distribution_index = result[0][0]
+    min_frame_score = min(min_frame_score, y[distribution_index])
+
 # %%

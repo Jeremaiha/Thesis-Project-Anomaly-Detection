@@ -29,40 +29,35 @@ sns.set_palette(sns.color_palette(HAPPY_COLORS_PALETTE))
 # walk_df = walk_df.rolling(window=1000).mean()
 
 pushups_df = pd.read_csv('./test-v2-10Pushups.csv')
-walk_with_hit_df = pd.read_csv('./v2-walkWithHit_20thSecond.csv')
+noise_df = pd.read_csv('./office-walk-special.csv')
+# walk_with_hit_df = pd.read_csv('./v2-walkWithHit_20thSecond.csv')
 
-pushups_df = pushups_df.iloc[3000:].rolling(window=2000).mean()
+pushups_df = pushups_df.iloc[2000:36000].rolling(window=250).mean().dropna()
 pushups_df['fsr-2'].plot()
 # walk_with_hit_df['fsr-5'].iloc[5000:38000].rolling(window=2000).mean().plot()
 #%%
+noise_df['fsr-3'].iloc[2000:3700].plot()
+
+#%%
 # Q_df = walk_df['fsr-7'].iloc[4000:8000]
-# Q_df = shot_df['fsr-7'].iloc[42000:50000]
-Q_df = pushups_df['fsr-2'].iloc[3000:5000]
+# Q_df = shot_df['fsr-7'].iloc[42000:50000
+# Q_df = noise_df['fsr-3'].iloc[2000:4250].astype('float')
+Q_df = pushups_df['fsr-2'].iloc[8050:11250]
 Q_df.plot()
 # shot_df = shot_df.iloc[2000:82000]
 # walk_df = walk_df.iloc[8000:31000]
 
-# %%
-shot_df['fsr-7'].plot()
-walk_df['fsr-7'].plot()
+# # %%
+# shot_df['fsr-7'].plot()
+# walk_df['fsr-7'].plot()
 
 # %%
 # T_df = pd.read_csv("https://zenodo.org/record/4276393/files/Fast_Pattern_Searching_robot_dog.csv?download=1")
 # T_df = shot_df['fsr-7'].iloc[44000:72000]
-T_df = pushups_df['fsr-5'].iloc[1000:].rolling(window=2000).mean()
+# T_df = pushups_df['fsr-5'].iloc[1000:].rolling(window=250).mean().dropna()
+T_df = pushups_df['fsr-5'].iloc[11000:15000]
+# T_df = noise_df['fsr-3'].iloc[7000:11000].astype('float')
 T_df.plot()
-# %%
-plt.suptitle('Sony AIBO Robot Dog Dataset, T_df', fontsize='30')
-plt.xlabel('Time', fontsize ='20')
-plt.ylabel('Acceleration', fontsize='20')
-plt.plot(T_df)
-plt.text(2000, 4.5, 'Cement', color="black", fontsize=20)
-plt.text(10000, 4.5, 'Cement', color="black", fontsize=20)
-ax = plt.gca()
-rect = Rectangle((5000, -4), 3000, 10, facecolor='lightgrey')
-ax.add_patch(rect)
-plt.text(6000, 4.5, 'Carpet', color="black", fontsize=20)
-plt.show()
 
 #%%
 # Q_df = pd.read_csv("https://zenodo.org/record/4276880/files/carpet_query.csv?download=1")
@@ -93,7 +88,7 @@ plt.plot(nn_z_norm, lw=2, label="Nearest Neighbor Subsequence From T_df")
 plt.legend()
 plt.show()
 # %%
-k = 16
+k = 2
 idxs = np.argpartition(distance_profile, k)[:k]
 idxs = idxs[np.argsort(distance_profile[idxs])]
 # %%
@@ -136,13 +131,14 @@ matches_top_16 = stumpy.match(
     Q_df,
     T_df,
     max_distance=np.inf, # set the threshold to infinity include all subsequences
-    max_matches=16,      # find the top 16 matches
+    max_matches=2,      # find the top 16 matches
 )
 
 stumpy.config.STUMPY_EXCL_ZONE_DENOM = 4 # Reset the denominator to its default value
 
 # %%
-npt.assert_equal(matches_top_16[:,1], idxs)
+result = npt.assert_equal(matches_top_16[:,1], idxs)
+print(result)
 # %% -------------
 import time
 
@@ -165,8 +161,8 @@ def compute_naive_distance_profile(Q, T):
 
 
 # %%
-Q_random = np.random.rand(100)
-T_random = np.random.rand(1_000_000)
+# Q_random = np.random.rand(100)
+# T_random = np.random.rand(1_000_000)
 
 naive_distance_profile = compute_naive_distance_profile(np.array(Q_df.values.tolist()), np.array(T_df.values.tolist()))
 
@@ -178,13 +174,20 @@ mass_elapsed_time = time.time()-start
 print(f"For n = {len(T_random)} and m = {len(Q_random)}, the MASS algorithm takes {np.round(mass_elapsed_time, 2)}s to compute the distance profile")
 
 # %%
-npt.assert_almost_equal(naive_distance_profile, mass_distance_profile)
+result = npt.assert_almost_equal(naive_distance_profile, mass_distance_profile)
+print(result)
 # %% The distance between the two normalized vector is an interesting indicator.
-# max(Q_z_norm - nn_z_norm)
-min(Q_z_norm - nn_z_norm)
+reduced_dist = Q_z_norm - nn_z_norm
+print(max(Q_z_norm - nn_z_norm))
+print(min(Q_z_norm - nn_z_norm))
+print(reduced_dist.mean())
+print(pd.DataFrame(reduced_dist).median()[0])
 # %%
-max(naive_distance_profile - mass_distance_profile)
+print(max(naive_distance_profile - mass_distance_profile))
+print(min(naive_distance_profile - mass_distance_profile))
 # %%
-max(naive_distance_profile)
-# min(naive_distance_profile)
+print(max(naive_distance_profile))
+print(min(naive_distance_profile))
+# %%
+max(mass_distance_profile)
 # %%

@@ -14,17 +14,17 @@ steam_df = pd.read_csv("https://zenodo.org/record/4273921/files/STUMPY_Basics_st
 steam_df.head()
 
 # %%
-shot_df = pd.read_csv('./exp4_shot1_target3_2k_shots.csv')
-walk_df = pd.read_csv('./walk-v3-bag-20RightSteps_III_fast-walk.csv')
+# shot_df = pd.read_csv('./exp4_shot1_target3_2k_shots.csv')
+walk_df = pd.read_csv('./test-v2-10Pushups.csv')
 
-shot_df = shot_df.rolling(window=1000).mean()
-walk_df = walk_df.rolling(window=1000).mean()
+# shot_df = shot_df.rolling(window=1000).mean()
+walk_df = walk_df.iloc[1000:37000].rolling(window=250).mean()
 
 #%%
-shot_df = shot_df.iloc[2000:82000]
+# shot_df = shot_df.iloc[2000:82000]
 walk_df = walk_df.iloc[4000:31000]
 # %%
-shot_df['fsr-7'].plot()
+# shot_df['fsr-7'].plot()
 walk_df['fsr-7'].plot()
 
 # %%
