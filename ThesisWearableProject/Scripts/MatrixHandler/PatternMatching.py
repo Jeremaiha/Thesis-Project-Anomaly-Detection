@@ -7,7 +7,7 @@ import seaborn as sns
 
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
-
+from scipy.stats import expon
 plt.style.use('https://raw.githubusercontent.com/TDAmeritrade/stumpy/main/docs/stumpy.mplstyle')
 
 
@@ -190,4 +190,8 @@ print(max(naive_distance_profile))
 print(min(naive_distance_profile))
 # %%
 max(mass_distance_profile)
+# %%
+x = np.arange(0, 100, 0.01)
+y = 1 - expon.cdf(x, 0, 20)
+plt.plot(x, y)
 # %%

@@ -1,6 +1,5 @@
 #%%
 import torch
-
 import copy
 import numpy as np
 import pandas as pd
@@ -25,6 +24,10 @@ HAPPY_COLORS_PALETTE = ["#01BEFE", "#FFDD00", "#FF7D00", "#FF006D", "#ADFF02", "
 
 sns.set_palette(sns.color_palette(HAPPY_COLORS_PALETTE))
 
+####
+#   Create lstm with score column of different experiments of walk.
+###
+
 rcParams['figure.figsize'] = 12, 8
 
 RANDOM_SEED = 42
@@ -35,16 +38,22 @@ torch.manual_seed(RANDOM_SEED)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 #%%
-shot_df = pd.read_csv('./exp4_shot1_target3_2k_shots.csv')
+walk_df = pd.read_csv('./walk-v3-bag-20RightSteps_III_fast-walk.csv')
+walk_df['fsr-2'].iloc[4800:33000].rolling(window=100).mean().plot()
+#%%
+ = 
+
+#%%
+# shot_df = pd.read_csv('./exp4_shot1_target3_2k_shots.csv')
 # walk_df = pd.read_csv('./walk-v3-bag-20RightSteps_III_fast-walk.csv')
-pushups_df = pd.read_csv('./v2-10Pushups.csv')
+# pushups_df = pd.read_csv('./v2-10Pushups.csv')
 
-shot_df = shot_df.rolling(window=1000).mean()
-pushups_df = pushups_df.iloc[2000:].rolling(window=2000).mean()
-pushups_df = pushups_df.dropna()
+# shot_df = shot_df.rolling(window=1000).mean()
+# pushups_df = pushups_df.iloc[2000:].rolling(window=2000).mean()
+# pushups_df = pushups_df.dropna()
 
-pushups_df['fsr-3'].plot()
-pushups_df['fsr-4'].plot()
+# pushups_df['fsr-3'].plot()
+# pushups_df['fsr-4'].plot()
 # walk_df = walk_df.rolling(window=1000).mean()
 #%%
 shirt_walk_df = pd.read_csv('./01_shirt_walk.csv')
@@ -75,7 +84,8 @@ train = pushups_df['fsr-3']
 test  = pushups_df['fsr-4']
 
 # %%
-df = pushups_df[['fsr-4']]
+# df = walk_df[['fsr-4']].iloc[4800:33000]
+df = walk_df[['fsr-4']].iloc[4800:7000]
 df = df.sample(frac=1.0)
 df.shape
 df.head()
@@ -87,7 +97,7 @@ df.sample()
 # %%
 CLASS_NORMAL = 1
 
-class_names = ['Normal']
+class_names = ['Walk']
 
 def plot_time_series_class(data, class_name, ax, n_steps=10):
   time_series_df = pd.DataFrame(data)
@@ -132,8 +142,8 @@ normal_df.shape
 # %%
 normal_df
 #%%
-anomaly_df = shot_df[['fsr-7']]
-anomaly_df.shape# %%
+# anomaly_df = shot_df[['fsr-7']]
+# anomaly_df.shape# %%
 
 # %%
 train_df, val_df = train_test_split(
@@ -161,7 +171,7 @@ def create_dataset(df):
 train_dataset, seq_len, n_features = create_dataset(train_df)
 val_dataset, _, _ = create_dataset(val_df)
 test_normal_dataset, _, _ = create_dataset(test_df)
-test_anomaly_dataset, _, _ = create_dataset(anomaly_df)
+# test_anomaly_dataset, _, _ = create_dataset(anomaly_df)
 # %%
 class Encoder(nn.Module):
 
@@ -299,7 +309,7 @@ model, history = train_model(
   model, 
   train_dataset, 
   val_dataset, 
-  n_epochs=4
+  n_epochs=10
 )
 # %%
 ax = plt.figure().gca()
