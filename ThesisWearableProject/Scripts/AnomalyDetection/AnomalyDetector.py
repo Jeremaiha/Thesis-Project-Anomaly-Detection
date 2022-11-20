@@ -14,8 +14,13 @@ import time
 
 #%% Read Offline Data..
 # offlineStream = pd.read_csv('./05_Travel.csv')
-offlineStream = pd.read_csv('./StrongFall-Book.csv')
-offlineStream['fsr-2'].iloc[4000:14000].plot()
+offlineStream = pd.read_csv('./01_Walk_Home.csv')
+# offlineStream = pd.read_csv('./FreeFall-Olives.csv')
+# offlineStream = pd.read_csv('./FreeFall-Olives.csv')
+offlineStream = offlineStream[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5']].rolling(window=300).mean().dropna()
+offlineStream['fsr-x'] = offlineStream.mean(axis=1)
+offlineStream.plot()
+# offlineStream['fsr-5'].iloc[4000:14000].plot()
 # result = scan_stream_outliers(offlineStream['fsr-3'].iloc[0:2000])
 # result = result.reset_index()
 # result = result.drop('index', axis=1)
@@ -139,7 +144,7 @@ def scan_stream(data_frame):
     all_keys = list(data_frame.columns)
     fsr_keys = list(filter(is_fsr_key, all_keys))
     
-    for fifo_index in range(0, number_of_rows-fifo_length, 1):
+    for fifo_index in range(0, number_of_rows-fifo_length, 10):
         start = time.time()
         print('index: ' + str(fifo_index))
         fifo_frame = data_frame.iloc[fifo_index:fifo_index+fifo_length]
@@ -221,10 +226,15 @@ def score_frame(data_frame):
 
 
 #%% Execute and Test
-result_hit_prediction = scan_stream(offlineStream.iloc[4000:14000])
+result_hit_prediction = scan_stream(offlineStream[['fsr-x']])
+result_hit_prediction = result_hit_prediction.reset_index()
 
-
-# fsr_keys
+#%%
+# result_hit_prediction['cumulative_hit_score'].plot()
+plt.plot(result_hit_prediction.index, result_hit_prediction['cumulative_hit_score'], 'r-', lw=2, alpha=0.6, label='LegKick' , color = 'k')
+plt.xlabel('Timestamp')
+plt.ylabel('Anomaly Prediction Score')
+plt.show()
 # %%
 def is_signal_noise(data):
     number_of_rows = data.shape[0]

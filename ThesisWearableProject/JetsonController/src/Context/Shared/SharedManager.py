@@ -2,7 +2,7 @@ import sys
 from dask.multiprocessing import get
 # from .. import ManagerProtocol
 from ..ManagerProtocol import ManagerProtocol
-from ..MyoMicrocontroller.myo_raw import MyoRaw
+from ..MyoMicrocontroller.MyoController import MyoRaw
 from ..Microcontroller.Microcontroller import Microcontroller
 import concurrent.futures
 

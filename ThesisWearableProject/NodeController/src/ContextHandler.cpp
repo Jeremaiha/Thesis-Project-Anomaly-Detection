@@ -21,12 +21,7 @@ void ContextHandler::staticReadSensorsInterrupt() {
 
     SensorsData currentStorage = CacheHandler::requestStorageRef();
     DMAHandler::sampleToStorage(currentStorage);
-    
-    // currentStorage.timestampSeconds = TimeInSec;
-    // currentStorage.timestampMicros = counter;
-    
-    // CacheHandler::saveToCache(currentStorage);
-    
+   
     // update buffer with storage
     send_buffer.putInt(currentStorage.piezo);
     for (int index = 0; index < 8; index++) {        

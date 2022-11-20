@@ -8,7 +8,7 @@ from pylab import rcParams
 import matplotlib.pyplot as plt
 from matplotlib import rc
 from sklearn.model_selection import train_test_split
-
+from scipy.stats import zscore
 from torch import nn, optim
 
 import torch.nn.functional as F
@@ -38,11 +38,21 @@ torch.manual_seed(RANDOM_SEED)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 #%%
+fsr_key = 'fsr-5'
 walk_df = pd.read_csv('./walk-v3-bag-20RightSteps_III_fast-walk.csv')
-walk_df['fsr-2'].iloc[4800:33000].rolling(window=100).mean().plot()
-#%%
- = 
+walk_df[fsr_key].iloc[4800:10000].rolling(window=300).mean().plot()
 
+#%%
+norm_walk_df = zscore(walk_df)
+# norm_walk_df[fsr_key].iloc[4800:33000]
+# norm_walk_df = norm_walk_df[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4']]
+norm_walk_df = norm_walk_df[['fsr-4', 'fsr-3', 'fsr-7', 'fsr-8']].iloc[5000:33000].rolling(window=300).mean().dropna()
+# norm_walk_df = norm_walk_df[['piezo', 'acc-x', 'acc-y', 'acc-z']].iloc[10000:15000]
+# norm_walk_df.plot(x='Timestamp', y='Z-Norm(Walk)')
+plt.plot(norm_walk_df)
+plt.xlabel('Timestamp')
+plt.ylabel('Z-Norm(Walk)')
+plt.show()
 #%%
 # shot_df = pd.read_csv('./exp4_shot1_target3_2k_shots.csv')
 # walk_df = pd.read_csv('./walk-v3-bag-20RightSteps_III_fast-walk.csv')
@@ -61,7 +71,11 @@ shirt_walk_df['fsr-3'].plot()
 
 #%%
 fist_hit_df = pd.read_csv('./03_fistHit.csv')
-fist_hit_df['acc-x'].plot()
+fist_hit_df = zscore(fist_hit_df)
+fist_hit_df = fist_hit_df.rolling(window=300).mean().dropna()
+fist_hit_df = fist_hit_df.iloc[5000:10000]
+fist_hit_df = fist_hit_df[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4']]
+fist_hit_df[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4']].plot()
 
 #%%
 pushups_df['fsr-3'].plot()
@@ -85,7 +99,9 @@ test  = pushups_df['fsr-4']
 
 # %%
 # df = walk_df[['fsr-4']].iloc[4800:33000]
-df = walk_df[['fsr-4']].iloc[4800:7000]
+# df = walk_df[['fsr-4']].iloc[4800:7000].rolling(window=100).mean().dropna()
+# df = norm_walk_df[['fsr-4']].iloc[10000:15000].rolling(window=300).mean().dropna()
+df = fist_hit_df[['fsr-2']].iloc[2000:6000].rolling(window=300).mean().dropna()
 df = df.sample(frac=1.0)
 df.shape
 df.head()
@@ -140,10 +156,15 @@ fig.tight_layout()
 normal_df = df[df.target == 1].drop(labels='target', axis=1)
 normal_df.shape
 # %%
-normal_df
+# normal_df = fist_hit_df['fsr-2']
 #%%
 # anomaly_df = shot_df[['fsr-7']]
 # anomaly_df.shape# %%
+
+#%%
+
+normal_df = norm_walk_df
+# normal_df = fist_hit_df
 
 # %%
 train_df, val_df = train_test_split(
@@ -249,6 +270,9 @@ class RecurrentAutoencoder(nn.Module):
     x = self.encoder(x)
     x = self.decoder(x)
 
+    # x = nn.Linear(self.hidden_dim, n_features)
+    # x = nn.Softmax(dim=1)
+
     return x
 # %%
 model = RecurrentAutoencoder(seq_len, n_features, 256)
@@ -308,8 +332,8 @@ def train_model(model, train_dataset, val_dataset, n_epochs):
 model, history = train_model(
   model, 
   train_dataset, 
-  val_dataset, 
-  n_epochs=10
+  val_dataset,
+  n_epochs=5
 )
 # %%
 ax = plt.figure().gca()
@@ -320,7 +344,7 @@ plt.ylabel('Loss')
 plt.xlabel('Epoch')
 plt.legend(['train', 'test'])
 plt.title('Loss over training epochs')
-plt.show();
+plt.show()
 # %%
 MODEL_PATH = 'model.pth'
 
@@ -328,7 +352,7 @@ torch.save(model, MODEL_PATH)
 # %%
 def predict(model, dataset):
   predictions, losses = [], []
-  criterion = nn.L1Loss(reduction='sum').to(device)
+  criterion = nn.L1Loss(reduction='mean').to(device)
   with torch.no_grad():
     model = model.eval()
     for seq_true in dataset:
@@ -341,15 +365,41 @@ def predict(model, dataset):
       losses.append(loss.item())
   return predictions, losses
 # %%
+# model = torch.load(MODEL_PATH)
 _, losses = predict(model, train_dataset)
 
-sns.distplot(losses, bins=50, kde=True);
+sns.distplot(losses, bins=50, kde=True)
 # %%
 THRESHOLD = 30
 # %%
 predictions, pred_losses = predict(model, test_normal_dataset)
-sns.distplot(pred_losses, bins=50, kde=True);
+sns.distplot(pred_losses, bins=50, kde=True)
+# sns.distplot(predictions, bins=50, kde=True)
 # %%
 correct = sum(l <= THRESHOLD for l in pred_losses)
 print(f'Correct normal predictions: m {correct}/{len(test_normal_dataset)}')
 # %%
+df = pd.DataFrame (pred_losses, columns = ['pred_loss'])
+# df.plot()
+df['pred_loss'].max()
+# %%
+df = pd.DataFrame (predictions[3], columns = ['predictions'])
+df.plot()
+# %%
+import math
+sum(list(map(lambda p_y: math.log(p_y), predictions)))
+# %% Fast AI
+# from torch import nn.CrossEntropyLossFlat
+#%%
+from scipy.stats import norm
+
+ax = sns.distplot(pred_losses, fit=norm, kde=True)
+
+# %%
+data = list(norm.pdf(pred_losses))
+pd.DataFrame(data, columns=['pdf']).plot()
+# %%
+
+# %
+# %%
+predictions[0]

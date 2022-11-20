@@ -13,9 +13,15 @@ from statsmodels.tsa.seasonal import seasonal_decompose
 #%% Read Offline Data..
 
 # offlineStream = pd.read_csv('./04_Office_Walk.csv')
-offlineStream = pd.read_csv('./FreeFall-Book.csv')
-offlineStream['fsr-1'].rolling(window=200).mean().dropna().plot()
-
+offlineStream = pd.read_csv('./walk-slow-clearSurface-noSteep.csv')
+# offlineStream = offlineStream[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7']].rolling(window=300).mean().dropna()
+offlineStream = offlineStream[['fsr[0]', 'fsr[1]', 'fsr[2]', 'fsr[3]', 'fsr[8]', 'fsr[10]','fsr[12]']].rolling(window=300).mean().dropna()
+# offlineStream = offlineStream.iloc[20000:70000]
+offlineStream.plot()
+#%%
+avg_walk_v2 = offlineStream.mean(axis=1)
+avg_walk_v2 = avg_walk_v2.reset_index(name='Mean-Walk')
+avg_walk_v2['Mean-Walk'].plot()
 # %%
 def convert_to_voltage(data_frame, resistance):
     # key = data_frame.columns[0]
@@ -136,8 +142,8 @@ def scan_stream_idle(data_frame):
         for fsr_key in filtered_fsr_keys:
             outlierFrame = fifo_frame[fsr_key].rolling(window=200).mean().dropna()
             pct_frame = outlierFrame.pct_change(periods=200)
-            # current_score = score_activity_idle_via_pct(pct_frame)
-            current_score = score_activity_idle_via_MW(outlierFrame)
+            current_score = score_activity_idle_via_pct(pct_frame)
+            # current_score = score_activity_idle_via_MW(outlierFrame)
             min_score = min(current_score, min_score)
         data = [[min_score]]
         # fsr_key = 'fsr-1'
@@ -171,6 +177,45 @@ def scan_stream_activity_walk(data_frame):
         filtered_fsr_keys = get_sanity_keys(fifo_frame.iloc[int(fifo_frame.shape[0]/2) + int(fifo_frame.shape[0]/4):], fsr_keys)
       
         fsr_keys = filtered_fsr_keys # Optimization: Don't check deleted keys again.
+        seas_decom_prob_walk_by_fsr = dict(zip(filtered_fsr_keys, zip(len(filtered_fsr_keys) * [0])))
+        frame_agreement_score = 0
+        frame_decompose_score = 0
+        for fsr_key in filtered_fsr_keys:
+            nonoutlier_frame = fifo_frame[[fsr_key]]
+            # A more aggresive filter for smoother signal recognition, 1/4 second smooth.
+            nonoutlier_frame = nonoutlier_frame.rolling(window=200).mean().dropna()            
+            fft_frame = convert_to_fft_signal(nonoutlier_frame)
+            frame_agreement_score += score_frame_walk(fft_frame[[fsr_key]])
+            seas_decom_prob_walk_by_fsr[fsr_key] = score_seasonal_decomposition(nonoutlier_frame[[fsr_key]])
+       
+        # Final Score for all.
+        frame_score = probability_of_step(frame_agreement_score, seas_decom_prob_walk_by_fsr)
+        data = [[frame_score]]
+        row = pd.DataFrame(data, columns=['Activity-Walk'])
+        
+        if score_df is None:
+            score_df = row
+        else:
+            score_df = score_df.append(row)
+        
+        end = time.time()
+        print("The time of execution of above program is :", end-start)
+
+    return score_df
+
+def scan_stream_activity_walk_mean(mean_signal):
+    number_of_rows = mean_signal.shape[0]
+    fifo_length = 2000
+    score_df = None
+    count = 0
+    
+    for fifo_index in range(0, number_of_rows-fifo_length, 1):
+        start = time.time()
+        print('index: ' + str(fifo_index))
+        fifo_frame = mean_signal.iloc[fifo_index:fifo_index+fifo_length]
+        # filtered_fsr_keys = get_sanity_keys(fifo_frame.iloc[int(fifo_frame.shape[0]/2) + int(fifo_frame.shape[0]/4):], fsr_keys)
+        filtered_fsr_keys = ['Mean-Walk']
+        # fsr_keys = filtered_fsr_keys # Optimization: Don't check deleted keys again.
         seas_decom_prob_walk_by_fsr = dict(zip(filtered_fsr_keys, zip(len(filtered_fsr_keys) * [0])))
         frame_agreement_score = 0
         frame_decompose_score = 0
@@ -275,7 +320,11 @@ def convert_to_fft_signal(data_frame):
     result[key] = result[key].apply(lambda x: round(x.real))
     return result
 
-#%%
+#%% Compute Prediction Score for Idle Activity
+# Pick idle state before anomaly happening.
+offlineStream = pd.read_csv('./FreeFall-2liter.csv')
+offlineStream = offlineStream[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6']].rolling(window=300).mean().dropna()
+offlineStream.plot()
 isIdlePrediction = scan_stream_idle(offlineStream)
 isIdlePrediction = isIdlePrediction.reset_index()
 #%%
@@ -284,13 +333,18 @@ plt.plot(isIdlePrediction.index, isIdlePrediction['Activity-Idle'], 'r-', lw=2, 
 plt.xlabel('Timestamp')
 plt.ylabel('Probability Idle')
 plt.show()
-# %%
+
+# %% Execute Prediction for Walk Activities
 # res = scan_stream_activity(offlineStream.iloc[20000:72000])
 # res = scan_stream_activity(offlineStream.iloc[25000:30000])
 # res = scan_stream_activity(offlineStream.iloc[38000:65000])
-res = scan_stream_activity_walk(offlineStream.iloc[10000:20000])
+# res = scan_stream_activity_walk(offlineStream.iloc[20000:50000])
+# avg_walk_v2 = avg_walk_v2.reset_index()
+res = scan_stream_activity_walk_mean(avg_walk_v2)
 res = res.reset_index()
-#%%plt.plot(offlineStream.iloc[4000:14000].index, offlineStream['fsr-3'].iloc[4000:14000], 'r-', lw=2, alpha=0.6, label='LegKick' , color = 'k')
+
+#%% Present Prediction Score of Walk Activity
+# plt.plot(offlineStream.iloc[4000:14000].index, offlineStream['fsr-3'].iloc[4000:14000], 'r-', lw=2, alpha=0.6, label='LegKick' , color = 'k')
 plt.plot(res['Activity-Walk'].index, res['Activity-Walk'], 'r-', lw=2, alpha=0.6, label='LegKick' , color = 'k')
 plt.xlabel('Timestamp')
 plt.ylabel('Walk Activity Prediction')

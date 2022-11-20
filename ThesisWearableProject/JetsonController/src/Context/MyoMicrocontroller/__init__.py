@@ -1,1 +1,1 @@
-from . import myo_raw
+from . import MyoController
