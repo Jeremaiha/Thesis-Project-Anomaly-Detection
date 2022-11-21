@@ -1,15 +1,8 @@
 import sys, os
 import pandas as pd
 import glob
-
-import dask
-import dask.dataframe as dd
-from dask.multiprocessing import get
-from ..Shared import SharedManager
-from ..Shared.PreprocessManager import *
+from ..Shared import NodesManager
 from ..ManagerProtocol import ManagerProtocol
-from .OfflineGlobals import *
-from dask.distributed import fire_and_forget
 import math
 
 class OfflineManager(ManagerProtocol):

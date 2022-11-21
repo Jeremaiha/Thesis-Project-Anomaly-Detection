@@ -7,7 +7,7 @@ from ..Microcontroller.Microcontroller import Microcontroller
 import concurrent.futures
 
 
-class SharedManager(ManagerProtocol):
+class NodesManager(ManagerProtocol):
 
     # Life-Cycle
     _Myo_Arm_R_emg_Key = 'Myo-Arm-R-emg'
@@ -16,7 +16,6 @@ class SharedManager(ManagerProtocol):
     _data_by_key = {}
 
     def __init__(self):
-        print('')
         self._microcontroller = Microcontroller()
         self._frame_teensy = []
         self._frame_myo = []
@@ -24,13 +23,13 @@ class SharedManager(ManagerProtocol):
         self._frame_keys = ['Myo-DF', 'Microcontroller-DF']
         
     def _start(self):
-        print('Begin Shared..')
         try:
             self._microcontroller._start()
+            self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
+            self._myo.connect()
+            return True
         except:
-            pass
-        self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
-        self._myo.connect()
+            return False
 
     def _run(self):
         print('Begin Shared..')
@@ -48,19 +47,21 @@ class SharedManager(ManagerProtocol):
         except:
             pass
         # Myo -
-        self._myo.run(1)
-        with concurrent.futures.ThreadPoolExecutor() as executor:
-            future = executor.submit(self._myo.requestFrame)
-            result = future.result()
-            if len(result) > 0:
-                data_emg = result[0]
-                data_motion = result[1]
-                print('Tail - data emg:')
-                print(data_motion)
-                self.update_data(key=self._Myo_Arm_R_emg_Key, data=data_emg)
-                self.update_data(key=self._Myo_Arm_R_motion_Key, data=data_motion)
-            # return_value[0]
-            
+        try:
+            self._myo.run(1)            
+            with concurrent.futures.ThreadPoolExecutor() as executor:
+                future = executor.submit(self._myo.requestFrame)
+                result = future.result()
+                if len(result) > 0:
+                    data_emg = result[0]
+                    data_motion = result[1]
+                    print('Tail - data emg:')
+                    print(data_motion)
+                    self.update_data(key=self._Myo_Arm_R_emg_Key, data=data_emg)
+                    self.update_data(key=self._Myo_Arm_R_motion_Key, data=data_motion)
+                # return_value[0]
+        except:
+            pass        
 
     def _restart(self):
         print('restart')

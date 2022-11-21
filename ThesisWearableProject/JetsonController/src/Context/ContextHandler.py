@@ -1,53 +1,41 @@
 from enum import Enum
 import sys
-import dask
-from dask.distributed import Client
-from dask import delayed
-from dask.multiprocessing import get
 from .ManagerProtocol import *
 from Context.Offline.OfflineManager import OfflineManager
 from Context.Online.OnlineManager import OnlineManager
-from Context.Shared.SharedManager import SharedManager
+from Context.Shared.NodesManager import NodesManager
 from Context.UserInterface.UserInterfaceHandler import UserInterfaceHandler
 # from Context.Online.OnlineManager import OnlineManager
 
-class SystemOperabilityContext(Enum):
-    Offline = 0 # Exe.
-    Online = 1  # Executes Real-time data for detection mechanism.
-
-class EventClassificationNormal(Enum):
+class SystemState(Enum):
+    Startup = 'startup'
+    SyncNodes = 'sync_nodes'
+    Anomaly = 'anomaly'
     Idle = 'idle'
     Walk = 'walk'
-    Jog = 'jog'
-    Climb_Stairs = 'stairs-climb'
-
-class EventClassificationAnomalyDetection(Enum):
-    Fall = 'fall' # a Frame for fall in idle
-    Fall_Walk = 1 #
+    Jump = 'jump'
+    Squat = 'squat'
 
 class ContextHandler(ManagerProtocol):
 
     def __init__(self):
         print('Setup connection..')
+        self._systemState = SystemState.Startup
+        print('System State : ' + str(self._systemState))
         # self._uiHandler = UserInterfaceHandler()
-        self._sharedManager = SharedManager()
-        # self._offlineManager = OfflineManager(self._client)
+        self._NodesManager = NodesManager()
 
-    def _start(self):
-        print('Context Start')
-        self._sharedManager._start()
-        # self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
-        # self._myo.connect()
-        self._offlineManager = OfflineManager()
-        self._offlineManager._start()
-        self._onlineManager = OnlineManager()
-        self._onlineManager._start()
+    def _start(self):        
+        didSyncNodes = False
+        while didSyncNodes == False:
+            self._systemState = SystemState.SyncNodes
+            didSyncNodes = self._NodesManager._start()
+        print('System State : ' + str(self._systemState))
+        return True
 
     def _run(self):
-        print('Context run..')
-        self._sharedManager._run()
-        # result = self._sharedManager.getData()
-        result = self._sharedManager.getDictOfData()
+        # result = self._NodesManager.getData()
+        result = self._NodesManager.getDictOfData()
         if len(result) > 0:
             self._offlineManager._run(result)
             # self._onlineManager._run(result)
@@ -63,14 +51,6 @@ class ContextHandler(ManagerProtocol):
             # self._uiHandler.run('Activity')
             print('Activity detected')
         
-
-        # self._myo.run(1)
-        # value = self._myo.getMyoData()
-        # if value is not None:
-        #     print(value[0].head())
-        # contextFuture = self._client.submit(processGlobal)
-        # print(contextFuture.result())
-
     def _restart(self):
         print('Context Restart')
 

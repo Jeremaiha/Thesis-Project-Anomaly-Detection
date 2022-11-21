@@ -52,8 +52,7 @@ class Main(ManagerProtocol):
 def main():
     global _main
     main = Main()
-    try:
-        # _main = Main()
+    try:        
         time.sleep(60*60*2)       # Request timeout/restart, after X time.
     except:
         print('General error occured!')

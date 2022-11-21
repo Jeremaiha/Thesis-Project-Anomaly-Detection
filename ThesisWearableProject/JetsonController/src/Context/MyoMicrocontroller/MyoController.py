@@ -244,7 +244,11 @@ class MyoRaw(object):
 
     def run(self, timeout=None):
         # self.bt.recv_packet(timeout)
+        if tty is None:
+            return False
+
         dataFrame = self.bt.recv_packet(timeout)
+        return True
         # print('dataframe:')
         # self._data_emg.columns = ['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8']
         # self._data_motion.columns = ['qut-1','quat-i','quat-j','quat-k','gyr-x','gyr-y','gyr-z', 'acc-x', 'acc-y','acc-z']

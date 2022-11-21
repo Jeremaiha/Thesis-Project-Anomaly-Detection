@@ -2,32 +2,18 @@
 import sys, os
 import pandas as pd
 import glob
-
-import dask
-import dask.dataframe as dd
-from dask.multiprocessing import get
-from ..Shared import SharedManager
-from .MLManager import *
-from ..Shared.PreprocessManager import *
+from ..Shared import NodesManager
 from ..ManagerProtocol import ManagerProtocol
-# from .Online import *
-from dask.distributed import fire_and_forget
+
 import math
 
 
-# full_path = os.path.realpath(__file__)
-# dataDirectory = os.path.dirname(full_path) + '/v2-10Pushups.csv'
-
-# self._pushups_df = pd.read_csv(dataDirectory)
-# self._pushups_df = self._pushups_df.iloc[3000:].rolling(window=2000).mean()
-# self._pushups_df = self._pushups_df.dropna()
-# self._pushups_df = self._pushups_df.astype('float')
 class OnlineManager(ManagerProtocol):
 
     # Fields
     _myo_key = 'Myo'
     _microcontroller_key = 'Teensy'
-    _mlManage = None
+    _mlManager = None
     _data_by_key = None
 
     # Life-Cycle
