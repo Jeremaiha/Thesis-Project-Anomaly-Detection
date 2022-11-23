@@ -1,5 +1,5 @@
+from enum import Enum
 import abc
-from ..ContextHandler.ContextHandler import SystemState
 import platform
 
 # Hardware Pins
