@@ -1,9 +1,21 @@
-from enum import Enum
+from enum import IntEnum, Enum
 import abc
 import platform
+import RPi.GPIO as GPIO
+from ..SandboxStates import SystemState
+
+# class SystemState(Enum):
+#     Startup = 'startup'
+#     SyncNodes = 'sync_nodes'
+#     Anomaly = 'anomaly'
+#     Idle = 'idle'
+#     Walk = 'walk'
+#     Jump = 'jump'
+#     Squat = 'squat'
+
 
 # Hardware Pins
-class JetsonNanoGPIO(Enum):
+class JetsonNanoGPIO(IntEnum):
     buzzer_pin = 7
     blue_led_pin = 12
     red_led_pin = 16
@@ -26,33 +38,15 @@ class UserInterfaceHandler(abc.ABC):
         if self._state != newState:
             if self._masterHardware == MasterHardware.jetson:
                 self.display_off()
-                if newState == SystemState.startup or newState == SystemState.SyncNodes:
-                    set_output_state(JetsonNanoGPIO.blue_led_pin, True)
+                if newState == SystemState.Startup or newState == SystemState.SyncNodes:
+                    self.set_output_state(JetsonNanoGPIO.blue_led_pin, True)
                 if newState == SystemState.Walk or newState == SystemState.Idle or newState == SystemState.Jump or newState == SystemState.Squat:
-                    set_output_state(JetsonNanoGPIO.green_led_pin, True)
+                    self.set_output_state(JetsonNanoGPIO.green_led_pin, True)
                 if newState == SystemState.Anomaly:
-                    set_output_state(JetsonNanoGPIO.red_led_pin, True)
-                    set_output_state(JetsonNanoGPIO.buzzer_pin, True)
+                    self.set_output_state(JetsonNanoGPIO.red_led_pin, True)
+                    self.set_output_state(JetsonNanoGPIO.buzzer_pin, True)
             self._state = newState
-
-        # Old
-        if state == 'Anomaly':
-            self.turn_off_leds()
-            if self.timerStart == -1:
-                self.timerStart = time.time()
-                Timer(5, set_led_state, (red_led_pin, True)).start()
-                Timer(3, set_buzzer, (buzzer_red_pin, True)).start()
-            elif self.timerStart+5 <= time.time():
-                self.timerStart = -1
-                Timer(1, set_red_led, (red_led_pin, False)).start()
-                Timer(1, set_buzzer, (buzzer_led_pin, False)).start()
-                state = 'Inactive' # clean anomaly
-                # update anomaly red led.
-        if newState == 'Activity':
-            Timer(1, set_yellow_led, (yellow_led_pin, True)).start()
-            state = newState
-        if newState == 'Anomaly':            
-            state = newState
+        return
 
     def __del__(self):
         pass
@@ -60,15 +54,24 @@ class UserInterfaceHandler(abc.ABC):
     # Features
 
     def set_hardware_ui(self):
+        print(platform.system())
+        GPIO.setmode(GPIO.BOARD)
+        GPIO.setup(JetsonNanoGPIO.red_led_pin, GPIO.OUT, initial=GPIO.LOW)
+        GPIO.setup(JetsonNanoGPIO.green_led_pin, GPIO.OUT, initial=GPIO.LOW)
+        GPIO.setup(JetsonNanoGPIO.blue_led_pin, GPIO.OUT, initial=GPIO.LOW)
+        GPIO.setup(JetsonNanoGPIO.buzzer_pin, GPIO.OUT, initial=GPIO.LOW)
+        self._masterHardware = MasterHardware.jetson
+
+        return
         if platform.system() == 'Darwin':
             self._masterHardware = MasterHardware.pc
-        elif platform.system() == 'Jetson':
+        elif platform.system().__contains__('Linux'):
             self._masterHardware = MasterHardware.jetson
             GPIO.setmode(GPIO.BOARD)
-            GPIO.setup(red_led_pin, GPIO.OUT, initial=GPIO.LOW)
-            GPIO.setup(white_led_pin, GPIO.OUT, initial=GPIO.LOW)
-            GPIO.setup(blue_led_pin, GPIO.OUT, initial=GPIO.LOW)
-            GPIO.setup(buzzer_pin, GPIO.OUT, initial=GPIO.LOW)
+            GPIO.setup(JetsonNanoGPIO.red_led_pin, GPIO.OUT, initial=GPIO.LOW)
+            GPIO.setup(JetsonNanoGPIO.green_led_pin, GPIO.OUT, initial=GPIO.LOW)
+            GPIO.setup(JetsonNanoGPIO.blue_led_pin, GPIO.OUT, initial=GPIO.LOW)
+            GPIO.setup(JetsonNanoGPIO.buzzer_pin, GPIO.OUT, initial=GPIO.LOW)
         else:
             self._masterHardware = MasterHardware.unrecognized
 

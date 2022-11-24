@@ -6,15 +6,7 @@ from Context.Online.OnlineManager import OnlineManager
 from Context.Shared.NodesManager import NodesManager
 from Context.UserInterface.UserInterfaceHandler import UserInterfaceHandler
 # from Context.Online.OnlineManager import OnlineManager
-
-class SystemState(Enum):
-    Startup = 'startup'
-    SyncNodes = 'sync_nodes'
-    Anomaly = 'anomaly'
-    Idle = 'idle'
-    Walk = 'walk'
-    Jump = 'jump'
-    Squat = 'squat'
+from Context.SandboxStates import SystemState
 
 class ContextHandler(ManagerProtocol):
 
@@ -22,7 +14,7 @@ class ContextHandler(ManagerProtocol):
         print('Setup connection..')
         self._systemState = SystemState.Startup
         print('System State : ' + str(self._systemState))
-        # self._uiHandler = UserInterfaceHandler()
+        self._uiHandler = UserInterfaceHandler()
         self._NodesManager = NodesManager()
 
     def _start(self):        
@@ -34,8 +26,9 @@ class ContextHandler(ManagerProtocol):
         return True
 
     def _run(self):
-        # result = self._NodesManager.getData()
         result = self._NodesManager.getDictOfData()
+        self._uiHandler.update(self._systemState)
+        return
         if len(result) > 0:
             self._offlineManager._run(result)
             # self._onlineManager._run(result)

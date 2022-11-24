@@ -25,8 +25,8 @@ class NodesManager(ManagerProtocol):
     def _start(self):
         try:
             self._microcontroller._start()
-            self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
-            self._myo.connect()
+            #self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
+            #self._myo.connect()
             return True
         except:
             return False
