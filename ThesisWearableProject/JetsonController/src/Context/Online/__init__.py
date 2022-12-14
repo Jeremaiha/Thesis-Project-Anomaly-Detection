@@ -1,1 +1,1 @@
-from . import OnlineManager
+from . import CoreManager

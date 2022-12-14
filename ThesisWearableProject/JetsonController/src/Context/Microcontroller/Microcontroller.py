@@ -18,11 +18,10 @@ class Microcontroller(ManagerProtocol):
 
     def _start(self):
         self._targetController = self.find_teensy(baud_rate=2000000, timeout = 3)
-        print('Did set target controller - ')
+        print('Target controller is now set:\n')
         print(self._targetController)
     
     def _run(self):
-        print('run')
         result = self.unfold_packet()
         # print('ulfolded: ' + str(result))
         result = self.convert_packet_to_data(result)
@@ -61,10 +60,10 @@ class Microcontroller(ManagerProtocol):
         result = bytearray()
         x = "z"
         byteCount = -1
-        print('try')        
+              
         while ord(x) != startMarker:
             x = self._targetController.read()
-            print(x)
+            # print(x)
         
         while ord(x) != endMarker:
             if ord(x) != startMarker:

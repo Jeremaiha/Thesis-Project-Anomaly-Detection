@@ -1,30 +1,12 @@
-from enum import IntEnum, Enum
 import abc
 import platform
-import RPi.GPIO as GPIO
-from ..SandboxStates import SystemState
+from ..SandboxStates import SystemState, MasterHardware
 
-# class SystemState(Enum):
-#     Startup = 'startup'
-#     SyncNodes = 'sync_nodes'
-#     Anomaly = 'anomaly'
-#     Idle = 'idle'
-#     Walk = 'walk'
-#     Jump = 'jump'
-#     Squat = 'squat'
+import os
+if os.name.__contains__('Linux'):
+    import RPi.GPIO as GPIO
 
 
-# Hardware Pins
-class JetsonNanoGPIO(IntEnum):
-    buzzer_pin = 7
-    blue_led_pin = 12
-    red_led_pin = 16
-    green_led_pin = 18
-
-class MasterHardware(Enum):
-    unrecognized = 'None'
-    jetson = 'Jetson-Nano-B01'
-    pc = 'computer'
 
 class UserInterfaceHandler(abc.ABC):
 
@@ -39,14 +21,18 @@ class UserInterfaceHandler(abc.ABC):
             if self._masterHardware == MasterHardware.jetson:
                 self.display_off()
                 if newState == SystemState.Startup or newState == SystemState.SyncNodes:
-                    self.set_output_state(JetsonNanoGPIO.blue_led_pin, True)
-                if newState == SystemState.Walk or newState == SystemState.Idle or newState == SystemState.Jump or newState == SystemState.Squat:
+                    self.set_output_state(JetsonNanoGPIO.white_led1_pin, True)
+                elif newState == SystemState.Walk:
                     self.set_output_state(JetsonNanoGPIO.green_led_pin, True)
-                if newState == SystemState.Anomaly:
+                elif newState == SystemState.Idle:
+                    self.set_output_state(JetsonNanoGPIO.blue_led_pin, True)
+                elif newState == SystemState.Squat:
+                    self.gio,t_output_state(JetsonNanoGPIO.white_led2_pin, True)                
+                
+                elif newState == SystemState.Anomaly:
                     self.set_output_state(JetsonNanoGPIO.red_led_pin, True)
                     self.set_output_state(JetsonNanoGPIO.buzzer_pin, True)
             self._state = newState
-        return
 
     def __del__(self):
         pass
@@ -55,15 +41,8 @@ class UserInterfaceHandler(abc.ABC):
 
     def set_hardware_ui(self):
         print(platform.system())
-        GPIO.setmode(GPIO.BOARD)
-        GPIO.setup(JetsonNanoGPIO.red_led_pin, GPIO.OUT, initial=GPIO.LOW)
-        GPIO.setup(JetsonNanoGPIO.green_led_pin, GPIO.OUT, initial=GPIO.LOW)
-        GPIO.setup(JetsonNanoGPIO.blue_led_pin, GPIO.OUT, initial=GPIO.LOW)
-        GPIO.setup(JetsonNanoGPIO.buzzer_pin, GPIO.OUT, initial=GPIO.LOW)
-        self._masterHardware = MasterHardware.jetson
 
-        return
-        if platform.system() == 'Darwin':
+        if platform.system().__contains__('Darwin'):
             self._masterHardware = MasterHardware.pc
         elif platform.system().__contains__('Linux'):
             self._masterHardware = MasterHardware.jetson

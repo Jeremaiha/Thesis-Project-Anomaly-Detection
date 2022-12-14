@@ -1,30 +1,24 @@
+import sys, os
 import threading
 import time
-
 import signal
-import sys
 
-# from . import ManagerProtocol
+from Context.SandboxStates import ExecutionState
 from Context.ContextHandler import *
 from Context.ManagerProtocol import *
 
-import pandas as pd
-import sys, os
-
-# import ManagerProtocol.ManagerProtocol as ManagerProtocol
-# from Context.ContextHandler import ContextHandler
 
 #  
 class Main(ManagerProtocol):
 
     def __init__(self):
         self.contextHandler = ContextHandler()
-        self.increment = 0.001
+        self.increment = 0.001 if ExecutionState.Current() == ExecutionState.Debug else 0.001
         self._restart()
 
     def _start(self) -> None:
         self.next_t = time.time()
-        self.i=0
+        self.i = 0
         self.done = False
         self.contextHandler._start()
 

@@ -1,2 +1,2 @@
-from . import OfflineManager
+from . import RecorderManager
 

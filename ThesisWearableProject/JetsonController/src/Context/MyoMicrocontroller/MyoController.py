@@ -221,6 +221,9 @@ class MyoRaw(object):
         self._data_emg = pd.DataFrame({'emg-1':[],'emg-2':[],'emg-3':[],'emg-4':[],'emg-5':[],'emg-6':[],'emg-7':[],'emg-8':[], 'Timestamp':0})
         self._data_motion = pd.DataFrame({'qut-1':[],'quat-i':[],'quat-j':[],'quat-k':[],'gyr-x':[],'gyr-y':[],'gyr-z':[], 'acc-x':[], 'acc-y':[],'acc-z':[], 'Timestamp':0})
 
+        self._data_emg = self._data_emg.astype('double')
+        self._data_motion = self._data_motion.astype('double')
+
     def getMyoData(self):
         if ( self._cache_emg.shape[0] > self._Frame_Limit and self._cache_motion.shape[0] > self._Frame_Limit):
             # obj = (self._cache_emg.copy(), self._cache_motion.copy())
@@ -243,22 +246,13 @@ class MyoRaw(object):
         return None
 
     def run(self, timeout=None):
-        # self.bt.recv_packet(timeout)
-        if tty is None:
-            return False
-
-        dataFrame = self.bt.recv_packet(timeout)
+        self.bt.recv_packet(timeout) # Must run every cycle.
+        # dataFrame = self.bt.recv_packet(timeout)
+        # print('df', dataFrame)
         return True
-        # print('dataframe:')
-        # self._data_emg.columns = ['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8']
-        # self._data_motion.columns = ['qut-1','quat-i','quat-j','quat-k','gyr-x','gyr-y','gyr-z', 'acc-x', 'acc-y','acc-z']
-        # if len(self._data_emg) > 2:
-        #     print(self._data_motion.head())
-            
-        #  Save dataframe to csv, and run offline.
-        # print(self._data_emg)
 
     def requestFrame(self):
+        print('request frame')
         data_emg = self._data_emg.copy()
         data_motion = self._data_motion.copy()
         df_emg = pd.DataFrame(data_emg, columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8', 'Timestamp'])
@@ -356,28 +350,24 @@ class MyoRaw(object):
                 moving = vals[8]
 
                 data = list(vals[:8])
-                data.append(datetime.timestamp(datetime.now()))
-                print('data:')
-                print(data)
+                data.append(datetime.timestamp(datetime.now()))                
                 if data != None:
                     self._data_emg.extend([data])
-                # self._data_emg = pd.DataFrame(np.insert(self._data_emg.values, len(self._data_emg.index), values=vals[:8], axis=0))
-                # self._temp = pd.DataFrame(vals[:8], columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8'])
-
+                
                 self.on_emg(emg, moving)
             elif attr == 0x1c:
                 vals = unpack('10h', pay)
                 quat = vals[:4]
                 acc = vals[4:7]
                 gyro = vals[7:10]
-                print('quat:' + str(quat))
-                print('accelerometer:' + str(acc))
-                print('gyro:' + str(gyro))
+                # print('quat:' + str(quat))
+                # print('accelerometer:' + str(acc))
+                # print('gyro:' + str(gyro))
                 
                 data = list(vals[:10])
                 data.append(datetime.timestamp(datetime.now()))
-                print('data:')
-                print(data)
+                # print('data:')
+                # print(data)
                 if data != None:
                     self._data_motion.extend([data])
                 # self._data_motion = pd.DataFrame(np.insert(self._data_motion.values, len(self._data_motion.index), values=vals[:10], axis=0))

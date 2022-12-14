@@ -9,7 +9,7 @@ from scipy.stats import expon
 import time
 import abc
 
-class ML_SelfModel(abc.ABC):
+class ML_SelfMind(ML_Model):
 
     # Life Cycle
     def __init__(self):
@@ -17,7 +17,6 @@ class ML_SelfModel(abc.ABC):
 
     def __del__(self):
         pass
-
 
     # Features
 

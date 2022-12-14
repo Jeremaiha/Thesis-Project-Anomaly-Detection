@@ -1,11 +1,12 @@
 from enum import Enum
 import sys
+import concurrent.futures
 from .ManagerProtocol import *
-from Context.Offline.OfflineManager import OfflineManager
-from Context.Online.OnlineManager import OnlineManager
+from Context.Offline.RecorderManager import RecorderManager
+from Context.Online.CoreManager import CoreManager
 from Context.Shared.NodesManager import NodesManager
 from Context.UserInterface.UserInterfaceHandler import UserInterfaceHandler
-# from Context.Online.OnlineManager import OnlineManager
+# from Context.Online.CoreManager import CoreManager
 from Context.SandboxStates import SystemState
 
 class ContextHandler(ManagerProtocol):
@@ -15,34 +16,32 @@ class ContextHandler(ManagerProtocol):
         self._systemState = SystemState.Startup
         print('System State : ' + str(self._systemState))
         self._uiHandler = UserInterfaceHandler()
-        self._NodesManager = NodesManager()
+        self._nodesManager = NodesManager()
+        self._recorderManager = RecorderManager()
+        self._coreManager = CoreManager()
 
     def _start(self):        
         didSyncNodes = False
         while didSyncNodes == False:
             self._systemState = SystemState.SyncNodes
-            didSyncNodes = self._NodesManager._start()
+            didSyncNodes = self._nodesManager._start()
         print('System State : ' + str(self._systemState))
+        self._recorderManager._start()
+        self._coreManager._start()
         return True
 
     def _run(self):
-        result = self._NodesManager.getDictOfData()
+        self._nodesManager._run()
+        result = self._nodesManager.getDictOfData()
         self._uiHandler.update(self._systemState)
-        return
-        if len(result) > 0:
-            self._offlineManager._run(result)
-            # self._onlineManager._run(result)
         
-        print('Result:')
-        print(result)
-
-        if self._onlineManager.getResource():
-            # Found anomalous event
-            # self._uiHandler.run('Anomaly')
-            print('Anomaly detected')
-        else:
-            # self._uiHandler.run('Activity')
-            print('Activity detected')
+        if len(result) > 0:
+            print(result)
+            with concurrent.futures.ThreadPoolExecutor() as executor:
+                self._recorderManager._run(result)                
+        with concurrent.futures.ThreadPoolExecutor() as executor:        
+            self._coreManager._run(result)
+        self._systemState = self._coreManager.getDetection()
         
     def _restart(self):
         print('Context Restart')

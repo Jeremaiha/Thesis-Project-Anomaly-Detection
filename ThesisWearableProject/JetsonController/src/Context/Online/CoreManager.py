@@ -1,18 +1,15 @@
-
 import sys, os
 import pandas as pd
 import glob
-from ..Shared import NodesManager
+from .MLManager import MLManager
 from ..ManagerProtocol import ManagerProtocol
-
+from ..SandboxStates import TermToSensors
 import math
+from ..RingBuffer import RingBuffer
 
-
-class OnlineManager(ManagerProtocol):
+class CoreManager(ManagerProtocol):
 
     # Fields
-    _myo_key = 'Myo'
-    _microcontroller_key = 'Teensy'
     _mlManager = None
     _data_by_key = None
 
@@ -21,31 +18,34 @@ class OnlineManager(ManagerProtocol):
     def __init__(self):
         print('Start Online')
 
-        self._storage_limit_by_node = dict.fromkeys([self._myo_key, self._microcontroller_key], 0)
-        self._storage_limit_by_node[self._myo_key] = 640
-        self._storage_limit_by_node[self._microcontroller_key] = 2000
-        self._resource = False
+        self._storage_limit_by_node = dict.fromkeys([TermToSensors.Myo_EMG.value, TermToSensors.Myo_Motion.value, TermToSensors.Teensy.value], 0)
+        self._storage_limit_by_node[TermToSensors.Myo_EMG.value] = 640
+        self._storage_limit_by_node[TermToSensors.Myo_Motion.value] = 640
+        self._storage_limit_by_node[TermToSensors.Teensy.value] = 2000
+        self._detection_state = None
 
     def _start(self):
         print('start')
         self._mlManager = MLManager()
 
-    def _run(self, nodes_data_dict):
-        print('run')
-        
+    def _run(self, nodes_data_dict):        
         # Initialize frame
         if self._data_by_key == None:
             self._data_by_key = nodes_data_dict
             return
 
+        if len(nodes_data_dict) < 1:
+            # Might compute in background
+            return
+
         # Save to frames
-        for node_key in nodes_data_dict.keys:
-            if math.isnan(nodes_data_dict[node_key]):
+        for node_key in TermToSensors:
+            if nodes_data_dict[node_key] is not None:
                 self._save_to_frames(node_key, nodes_data_dict[node_key])
         
         # Run ML detection on frames
-        for node_key in self._data_by_key.keys:
-            if math.isnan(self._data_by_key[node_key]):
+        for node_key in TermToSensors:
+            if self._data_by_key[node_key] is not None:
                 self._detect_frames(node_key, self._data_by_key[node_key])
 
         # -----
@@ -78,8 +78,8 @@ class OnlineManager(ManagerProtocol):
         #     # same signal
         #     self._resource = False
 
-    def getResource(self):  # is detected as anomalous.
-        return self._resource
+    def getDetection(self):  # is detected as anomalous.
+        return self._detection_state
 
     def _restart(self):
         print('restart')
@@ -91,24 +91,30 @@ class OnlineManager(ManagerProtocol):
 
     def _save_to_frames(self, data_key, data):
          # First initialization for specific table
-        if self._data_by_key[data_key] == None:
-            self._data_by_key[data_key] = data
-            return
-
+        if self._data_by_key[data_key] is None:
+            self._data_by_key[data_key] = RingBuffer(self._storage_limit_by_node[data_key])            
+            
         # Append new data
-        self._data_by_key[data_key] = self._data_by_key[data_key].append(data)
+        map(lambda row: self._data_by_key[data_key].enqueue(row), data.values.tolist()) # Note: If data exceeds RB size, then adaptation is neccessary.
 
     def _detect_frames(self, data_key, data):
         data_limit = 0
-        if data_key.__contains__(self._myo_key):
-            data_limit = self._storage_limit_by_node[self._myo_key]
+        if data_key == TermToSensors.Myo_EMG.value:
+            data_limit = self._storage_limit_by_node[TermToSensors.Myo_EMG.value]
+
+            if len(self._data_by_key[data_key]) > data_limit:
+                self._mlManager._myo_detect_activity(self._data_by_key[data_key])
+                self._data_by_key[data_key] = None
+        
+        elif data_key == TermToSensors.Myo_Motion.value:
+            data_limit = self._storage_limit_by_node[TermToSensors.Myo_Motion.value]
 
             if len(self._data_by_key[data_key]) > data_limit:
                 self._mlManager._myo_detect_activity(self._data_by_key[data_key])
                 self._data_by_key[data_key] = None
 
-        elif data_key.__contains__(self._microcontroller_key):
-            data_limit = self._storage_limit_by_node[self._microcontroller_key]
+        elif data_key == TermToSensors.Teensy.value:
+            data_limit = self._storage_limit_by_node[TermToSensors.Teensy.value]
 
             if len(self._data_by_key[data_key]) > data_limit/2 - 100 and len(self._data_by_key[data_key]) > data_limit/2 + 100:
                 self._mlManager._teensy_detect_anomaly(self._data_by_key[data_key])
