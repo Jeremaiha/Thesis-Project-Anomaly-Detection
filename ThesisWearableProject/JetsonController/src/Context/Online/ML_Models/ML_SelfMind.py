@@ -8,15 +8,55 @@ import math
 from scipy.stats import expon
 import time
 import abc
+from ML_ModelProtocol import *
 
-class ML_SelfMind(ML_Model):
+class ML_SelfMind(ML_ModelProtocol):
 
     # Life Cycle
     def __init__(self):
-        pass
+        self._state = ModelState.Start
+        self._input = None
+        self._processed_data = None
+        self._predictions = dict()
+
+    def _feed_with_data(self, data) -> bool:
+        if data is None:
+            self._state = ModelState.Blocked
+            return False
+
+        self._state = ModelState.Complutable
+        return True
+
+    def _assemble(self) -> bool:
+        if self._state not ModelState.Complutable:
+            return False
+        self._state = ModelState.Computing
+
+        self._state = ModelState.Complutable
+        return True
+
+    def _predict(self) -> dict:
+        if self._state not ModelState.Complutable:
+            return dict()
+
+        self._state = ModelState.Done
+        return self._predictions
 
     def __del__(self):
-        pass
+        self._state = ModelState.Start
+
+    def state(self) -> ModelState:
+        return self._state
+
+    def _teensy_detect_activity_self(self, current_frame):
+        result = self._SelfMind.scan_stream_activity_walk(current_frame)
+        maxWalkScore = result['Activity-Walk'].max()
+        print('Walk Score:' + str(maxWalkScore))
+
+    def _teensy_detect_anomaly_self(self, current_frame):
+        result = self._SelfMind.scan_stream_hit(current_frame)
+        maxHitScore = result['Anomaly-Hit'].max()
+        print('Max Hit Score: ' + str(maxHitScore))
 
     # Features
 

@@ -32,8 +32,8 @@ class ContextHandler(ManagerProtocol):
 
     def _run(self):
         self._nodesManager._run()
-        result = self._nodesManager.getDictOfData()
-        self._uiHandler.update(self._systemState)
+        result = self._nodesManager.get_dict_data()
+        self._uiHandler.display_update(self._systemState)
         
         if len(result) > 0:
             print(result)
@@ -41,7 +41,7 @@ class ContextHandler(ManagerProtocol):
                 self._recorderManager._run(result)                
         with concurrent.futures.ThreadPoolExecutor() as executor:        
             self._coreManager._run(result)
-        self._systemState = self._coreManager.getDetection()
+        self._systemState = self._coreManager.current_system_state()
         
     def _restart(self):
         print('Context Restart')

@@ -83,5 +83,7 @@ converted = list(map(lambda row: circularQueue['MyoMotion'].enqueue(row), li))
 # Printing list
 # print(converted)
 print(circularQueue['MyoMotion'].get_list())
-# print(df.head())
+
+df = pd.DataFrame(circularQueue['MyoMotion'].get_list(), columns=['a','b','c','d'])
+print(df.head())
 # %%

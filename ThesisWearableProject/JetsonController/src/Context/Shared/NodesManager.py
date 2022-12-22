@@ -12,10 +12,8 @@ class NodesManager(ManagerProtocol):
 
     def __init__(self):
         self._microcontroller = Microcontroller()
-        self._frame_teensy = []
-        self._frame_myo = []
         self.init_data_dict()
-        
+
     def _start(self):
         try:
             # self._microcontroller._start()
@@ -25,25 +23,22 @@ class NodesManager(ManagerProtocol):
         except:
             return False
 
-    def _run(self):        
+    def _run(self):
         # Teensy -
         try:
             self._microcontroller._run()
             # print('running teensy')
             with concurrent.futures.ThreadPoolExecutor() as executor:
-                future = executor.submit(self._microcontroller.requestFrame)
-                return_value = future.result()                
-                # print('Tail:', return_value)
-                self._frame_teensy = return_value
-                self.update_data(key=TermToSensors.Teensy.value, data=return_value)
+                future = executor.submit(self._microcontroller.request_frame)
+                result = future.result()                
+                self.update_data(key=TermToSensors.Teensy.value, data=result)
         except:
-            print('Teensy exception')
             pass
         # Myo -
         try:
             self._myo.run(1)
             with concurrent.futures.ThreadPoolExecutor() as executor:
-                future = executor.submit(self._myo.requestFrame)
+                future = executor.submit(self._myo.request_frame)
                 result = future.result()
                 if len(result) > 0:
                     data_emg = result[0]
@@ -51,7 +46,6 @@ class NodesManager(ManagerProtocol):
                     self.update_data(key=TermToSensors.Myo_EMG.value, data=data_emg)
                     self.update_data(key=TermToSensors.Myo_Motion.value, data=data_motion)
         except:
-            print('Myo exception')
             pass
 
     def _restart(self):
@@ -61,7 +55,7 @@ class NodesManager(ManagerProtocol):
         print('Destructor call.')
 
     # Features
-    def getDictOfData(self):
+    def get_dict_data(self):
         print('Most recent read of all nodes')
         result = self._data_by_key.copy()
         self.init_data_dict()

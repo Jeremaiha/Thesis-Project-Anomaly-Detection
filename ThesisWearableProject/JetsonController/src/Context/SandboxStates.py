@@ -12,11 +12,22 @@ class ExecutionState(IntEnum):
 class SystemState(Enum):
     Startup = 'startup'
     SyncNodes = 'sync_nodes'
+    Unrecognized = 'unrecognized'
     Anomaly = 'anomaly'
     Idle = 'idle'
     Walk = 'walk'
     Jump = 'jump'
     Squat = 'squat'
+
+    def values():
+        return [member.value for member in SystemState]
+
+    def key_by(value):
+        for member in SystemState:
+            if member.value == value:
+                return member
+        return None
+
 ##############################
 class JetsonNanoGPIO(IntEnum):
     buzzer_pin = 7
@@ -45,11 +56,11 @@ class TermToSensors(str, Enum):
         return [member.value for member in TermToSensors]
 ##############################
 class ModelType(str, Enum):
-    memory_neural_network = 'LSTM-Autoencoder'
+    memory_neural_network = 'LSTM-AE'
     pattern_matching = 'MASS'
     algorithmic = 'SelfMind'
 
     def values():
         return [member.value for member in ModelType]
 
-##############################   
+##############################

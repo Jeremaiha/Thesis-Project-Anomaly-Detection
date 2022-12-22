@@ -14,24 +14,24 @@ class UserInterfaceHandler(abc.ABC):
         self._state = None
         self._masterHardware = MasterHardware.unrecognized
         self.timerStart = -1
-        self.set_hardware_ui()
+        self._set_hardware_ui()
 
-    def update(self, newState):
+    def display_update(self, newState):
         if self._state != newState:
             if self._masterHardware == MasterHardware.jetson:
                 self.display_off()
                 if newState == SystemState.Startup or newState == SystemState.SyncNodes:
-                    self.set_output_state(JetsonNanoGPIO.white_led1_pin, True)
+                    self._set_output_state(JetsonNanoGPIO.white_led1_pin, True)
                 elif newState == SystemState.Walk:
-                    self.set_output_state(JetsonNanoGPIO.green_led_pin, True)
+                    self._set_output_state(JetsonNanoGPIO.green_led_pin, True)
                 elif newState == SystemState.Idle:
-                    self.set_output_state(JetsonNanoGPIO.blue_led_pin, True)
+                    self._set_output_state(JetsonNanoGPIO.blue_led_pin, True)
                 elif newState == SystemState.Squat:
                     self.gio,t_output_state(JetsonNanoGPIO.white_led2_pin, True)                
                 
                 elif newState == SystemState.Anomaly:
-                    self.set_output_state(JetsonNanoGPIO.red_led_pin, True)
-                    self.set_output_state(JetsonNanoGPIO.buzzer_pin, True)
+                    self._set_output_state(JetsonNanoGPIO.red_led_pin, True)
+                    self._set_output_state(JetsonNanoGPIO.buzzer_pin, True)
             self._state = newState
 
     def __del__(self):
@@ -39,7 +39,7 @@ class UserInterfaceHandler(abc.ABC):
 
     # Features
 
-    def set_hardware_ui(self):
+    def _set_hardware_ui(self):
         print(platform.system())
 
         if platform.system().__contains__('Darwin'):
@@ -62,6 +62,6 @@ class UserInterfaceHandler(abc.ABC):
             GPIO.output(JetsonNanoGPIO.buzzer_pin, GPIO.LOW)
         
 
-    def set_output_state(self, led_pin, state):
+    def _set_output_state(self, led_pin, state):
         if self._masterHardware == MasterHardware.jetson:
             GPIO.output(led_pin, GPIO.HIGH if state else GPIO.LOW)

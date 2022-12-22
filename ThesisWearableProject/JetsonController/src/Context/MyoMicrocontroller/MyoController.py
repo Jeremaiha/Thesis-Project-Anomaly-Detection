@@ -207,7 +207,6 @@ class MyoRaw(object):
         # self._temp = pd.DataFrame([], columns=['emg-1', 'emg-2', 'emg-3', 'emg-4', 'emg-5', 'emg-6', 'emg-7', 'emg-8'])
 
         # self._init_frames()
-        
 
     def _init_frames(self):
         self._cache_emg = self._data_emg.copy()
@@ -251,7 +250,7 @@ class MyoRaw(object):
         # print('df', dataFrame)
         return True
 
-    def requestFrame(self):
+    def request_frame(self):
         print('request frame')
         data_emg = self._data_emg.copy()
         data_motion = self._data_motion.copy()
@@ -260,8 +259,6 @@ class MyoRaw(object):
         self._data_emg = []
         self._data_motion = []
         return [df_emg, df_motion]
-        # if len(self._data_emg) > 5 and len(self._data_motion) > 5:
-        # return []
 
     def connect(self):
         ## stop everything from before
@@ -388,10 +385,7 @@ class MyoRaw(object):
             # if self._Frame_Limit < len(self._data_emg.index) and self._Frame_Limit < len(self._data_motion.index):
             #     print('Frame received')
             #     self._init_frames()
-                
-
-        self.bt.add_handler(handle_data)
-
+            self.bt.add_handler(handle_data)
 
     def write_attr(self, attr, val):
         if self.conn is not None:
@@ -455,9 +449,9 @@ class MyoRaw(object):
 
     def vibrate(self, length):
         if length in xrange(1, 4):
+            pass
             ## first byte tells it to vibrate; purpose of second byte is unknown
-            self.write_attr(0x19, pack('3B', 3, 1, length))
-
+            # self.write_attr(0x19, pack('3B', 3, 1, length))
 
     def add_emg_handler(self, h):
         self.emg_handlers.append(h)
@@ -470,7 +464,6 @@ class MyoRaw(object):
 
     def add_arm_handler(self, h):
         self.arm_handlers.append(h)
-
 
     def on_emg(self, emg, moving):
         for h in self.emg_handlers:
@@ -487,4 +480,3 @@ class MyoRaw(object):
     def on_arm(self, arm, xdir):
         for h in self.arm_handlers:
             h(arm, xdir)
-

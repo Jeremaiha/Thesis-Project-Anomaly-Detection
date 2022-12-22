@@ -8,16 +8,14 @@ from ..SandboxStates import TermToSensors
 
 class RecorderManager(ManagerProtocol):
 
-    # Fields
-    _data_by_key = None
-    _storage_limit_by_node = {}
-
     # Life-Cycle
 
     def __init__(self):
-        self._storage_limit_by_node = dict.fromkeys([TermToSensors.Myo_EMG.value, TermToSensors.Myo_Motion.value, TermToSensors.Teensy.value], 0)
+        self._data_by_key = None
+        self._storage_limit_by_node = {}
 
     def _start(self):
+        self._storage_limit_by_node = dict.fromkeys([TermToSensors.Myo_EMG.value, TermToSensors.Myo_Motion.value, TermToSensors.Teensy.value], 0)
         self._storage_limit_by_node[TermToSensors.Myo_Motion.value] = 150# 30 frames per second
         self._storage_limit_by_node[TermToSensors.Myo_EMG.value] = 150# 30 frames per second
         self._storage_limit_by_node[TermToSensors.Teensy.value] = 10000# 2k frames per second
@@ -33,10 +31,11 @@ class RecorderManager(ManagerProtocol):
             self._handle_data_save(node_key, nodes_data_dict[node_key])            
 
     def _restart(self):
-        print('restart')
+        self._start()
         
     def __del__(self):
-        print('Destructor call.')
+        self._data_by_key = None
+        self._storage_limit_by_node = None
 
     # Features    
 
@@ -51,7 +50,7 @@ class RecorderManager(ManagerProtocol):
                 self._data_by_key[data_key] = data
                 return
         except:
-            print('Not None.')
+            pass
 
         # Append new data
         self._data_by_key[data_key] = self._data_by_key[data_key].append(data)

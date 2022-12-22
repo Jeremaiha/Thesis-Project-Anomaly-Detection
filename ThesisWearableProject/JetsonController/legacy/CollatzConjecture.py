@@ -10,10 +10,13 @@ def isPrime(n):
 
     return True
 
+def coPrime(n): # return the list of numbers that are co-prime to n, such that its dividors are not shared.
+    pass
+
 #%%
-def collatz(num):
+def collatz(input):
+    num = input
     count = 0
-    print('Test:' + str(num))
     while num != 1:
         count += 1
         # print(num)
@@ -22,14 +25,15 @@ def collatz(num):
         else:
             num = int(3 * num + 1)
     else:
-        print('Done! ; Number of steps:' + str(count))
-        print('Is Prime: ' + str(isPrime(count)))
+        print('Check: ', str(input), ' ; Count: ', str(count))
 
 #%% Main
 # num = int(input('Input an integer: '))
 # collatz(num)
 index = 0
-for index in range(5):
-    collatz(math.pow(3, index))
+for index in range(100):
+    if isPrime(index):
+        collatz(index)
+    # collatz(math.pow(3, index))
 
 # %%
