@@ -42,7 +42,7 @@ class MLManager(ManagerProtocol):
     # Features
 
     def most_relevent_classification(self):
-        if self._current_clas sification is None:
+        if self._current_classification is None:
             return None
 
         state_score = [SystemState.Unrecognized, 0]
