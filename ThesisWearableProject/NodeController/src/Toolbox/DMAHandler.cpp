@@ -1,28 +1,20 @@
 #include "DMAHandler.h"
 
-// Teensy 4.1
+// Teensy 3.6
 #define PINS 1
 #define DIG_PINS 10
 #define PINS_DIFF 0
 
 const byte NumAdcSamples = 8;
-
 ADC *adc; // adc object
-
 static const uint8_t adc_pins_acc[] = { A14, A12, A13 };
 static const uint8_t adc_pins_piezos[] = { A15 };
 static const uint8_t adc_pins_fsrs[] = { A9, A8, A7, A6, A3, A2, A18, A17 };
 
-
 // DMA - Instance Methods
+DMAHandler::DMAHandler() { }
 
-DMAHandler::DMAHandler() { 
-    
-}
-
-DMAHandler::~DMAHandler() { 
-    // Free all non-null values.
-}
+DMAHandler::~DMAHandler() { /* Free all non-null values. */ }
 
 void DMAHandler::setup() {
     
@@ -68,7 +60,8 @@ volatile void DMAHandler::saveAdcBufferToStorage(SensorsData &storage) {
     const byte StructIndent = 2; // 2
     for (byte fsrIndex = 0; fsrIndex < ADC_MAX_FSR; fsrIndex++) {
         storage.fsrs[fsrIndex] = adc->analogRead(adc_pins_fsrs[fsrIndex] * voltage / MaxValue);
-        storage.fsrs[fsrIndex+ADC_MAX_FSR + StructIndent] = adc->analogRead(adc_pins_fsrs[fsrIndex+ADC_MAX_FSR + StructIndent] * voltage / MaxValue);
+        storage.fsrs[fsrIndex+ADC_MAX_FSR + StructIndent] =
+            adc->analogRead(adc_pins_fsrs[fsrIndex+ADC_MAX_FSR + StructIndent] * voltage / MaxValue);
     }
 }
 

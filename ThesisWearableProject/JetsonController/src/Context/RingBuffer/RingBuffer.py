@@ -19,7 +19,7 @@ class RingBuffer():
                 self._current = 0
 
     def dequeue(self):
-        value = self._data[self_current]
+        value = self._data[self._current]
         self._current = (self._current-1) % self._capacity
         return value
 

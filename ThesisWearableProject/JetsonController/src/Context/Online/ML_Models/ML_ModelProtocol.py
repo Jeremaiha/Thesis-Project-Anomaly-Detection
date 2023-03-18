@@ -1,7 +1,6 @@
 import abc
 from enum import IntEnum
 
-
 class ModelState(IntEnum):
     Start = 0
     Complutable = 1
@@ -38,3 +37,4 @@ class ML_ModelProtocol(abc.ABC):
     @abc.abstractproperty
     def state(self) -> ModelState:
         return ModelState.Start
+    

@@ -1,10 +1,8 @@
 #pragma once
 #include <Arduino.h>
 
-
 const byte Fsr_Count = 8;
 const byte Accelerometer_Dim = 3;
-
 struct SensorsData
 {
     uint16_t piezo;
@@ -40,10 +38,7 @@ struct SensorsData
     }
 
 };
-
 String SensorsDataToString(SensorsData sensorsData);
-
 char * StrToCharArr(String input);
-
 time_t getTeensy3Time();
 

@@ -41,11 +41,6 @@ class CoreManager(ManagerProtocol):
         
         self._mlManager._run()
 
-        # Run ML detection on frames
-        # for node_key in TermToSensors:
-        #     if self._data_by_key[node_key] is not None:
-        #         self._detect_frames(node_key, self._data_by_key[node_key])
-
     def _restart(self):
         self.__init__()
         self._start()
@@ -55,7 +50,6 @@ class CoreManager(ManagerProtocol):
         self._data_by_key = None
 
     # Features
-
     def current_system_state(self):  # is detected as anomalous.
         latest_classification = self._mlManager.most_relevent_classification()
         if latest_classification is not None:
@@ -69,3 +63,4 @@ class CoreManager(ManagerProtocol):
             
         # Append new data
         map(lambda row: self._data_by_key[data_key].enqueue(row), data.values.tolist()) # Note: If data exceeds RB size, then adaptation is neccessary.
+        

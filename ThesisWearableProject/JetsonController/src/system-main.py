@@ -8,7 +8,6 @@ from Context.ContextHandler import *
 from Context.ManagerProtocol import *
 
 
-#  
 class Main(ManagerProtocol):
 
     def __init__(self):
@@ -40,8 +39,6 @@ class Main(ManagerProtocol):
         self.done = True
 
 # End of Main.
-
-# _main = Main()
 
 def main():
     global _main

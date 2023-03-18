@@ -1,6 +1,5 @@
 #include "ContextHandler.h"
 
-
 byte sanityBlinkLed = 13;
 static unsigned long TimeInSec = 0;
 const uint16_t BUFFER_SIZE = 1024;
@@ -8,9 +7,7 @@ BufferedSerial serial = BufferedSerial(BUFFER_SIZE , BUFFER_SIZE);
 ByteBuffer send_buffer;
 
 // Public
-
 ContextHandler::ContextHandler() {
-    // while(!Serial);
     Serial.begin(this->baudrate);
     dmaHandler = DMAHandler::shared();
 }
@@ -18,16 +15,14 @@ ContextHandler::ContextHandler() {
 void ContextHandler::staticReadSensorsInterrupt() {
     static unsigned long counter = 0;
     noInterrupts();
-
     SensorsData currentStorage = CacheHandler::requestStorageRef();
     DMAHandler::sampleToStorage(currentStorage);
    
-    // update buffer with storage
-    send_buffer.putInt(currentStorage.piezo);
+    send_buffer.putInt(currentStorage.piezo); // update buffer with storage
     for (int index = 0; index < 8; index++) {        
         send_buffer.putInt(currentStorage.fsrs[index]);
     }
-    // 
+
     if (counter > UINT64_MAX - 2) {
         counter = 0;
     }
@@ -38,11 +33,9 @@ void ContextHandler::staticReadSensorsInterrupt() {
 void ContextHandler::staticWriteSDInterrupt() {
     noInterrupts();
     SensorsData* storage = CacheHandler::getSensorsBatchRead();
-    if (storage != NULL) {
-        // Write if data available
+    if (storage != NULL) {    // Write if data available
         SDManager::tryWrite(storage, CacheHandler::STACK_CAPACITY);       
     }
-
     interrupts();
 }
 

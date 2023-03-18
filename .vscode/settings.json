@@ -1,3 +1,4 @@
 {
-    "python.pythonPath": "/Users/gshiklov/.virtualenvs/ThesisProject_env/bin/python"
+    "python.pythonPath": "/Users/gshiklov/.virtualenvs/ThesisProject_env/bin/python",
+    "C_Cpp.errorSquiggles": "Disabled"
 }

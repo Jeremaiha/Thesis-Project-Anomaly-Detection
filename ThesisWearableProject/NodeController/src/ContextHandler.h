@@ -8,8 +8,6 @@
 #include "Buffer/BufferedSerial.h"
 #include "Buffer/ByteBuffer.h"
 
-
-
 class ContextHandler {
 
 private:
@@ -38,3 +36,4 @@ public:
 };
 
 #endif
+

@@ -10,8 +10,7 @@ void CacheHandler::setup() {
 
 void CacheHandler::saveToCache(SensorsData& sensorsData) {
     if (cacheIndex >= STACK_CAPACITY) {
-        // Serial.println("Cache is full...");
-        return;
+        return; // Cache is full
     }
     cache[cacheIndex] = sensorsData;
     cacheIndex++;

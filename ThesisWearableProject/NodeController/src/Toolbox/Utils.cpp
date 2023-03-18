@@ -1,10 +1,6 @@
 #include "Utils.h"
 
-// Data Objects
-
-
 // Functionality
-
 char * StrToCharArr(String input)
 {
     unsigned int inputLength = input.length() + 1;
@@ -17,3 +13,4 @@ char * StrToCharArr(String input)
 time_t getTeensy3Time() {
     return Teensy3Clock.get();
 }
+

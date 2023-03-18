@@ -41,10 +41,6 @@ class RecorderManager(ManagerProtocol):
 
     def _handle_data_save(self, data_key, data):
         # First initialization for specific table
-        # print('Dict Offline:')
-        # print(self._data_by_key)
-        # print(data_key)
-
         try:
             if self._data_by_key[data_key] == None:
                 self._data_by_key[data_key] = data
@@ -65,8 +61,8 @@ class RecorderManager(ManagerProtocol):
 
         if data_limit > 0 and len(self._data_by_key[data_key]) > data_limit:
             csv_current_path = './' + str(data_key) + '.csv'
-            try:
-                pd.read_csv(csv_current_path, nrows=1) # Check if exists to init first time the csv. Optimization: only first row. Later check with Data folder.
+            try: # Check if exists to init first time the csv. Optimization: only first row. Later check with Data folder.
+                pd.read_csv(csv_current_path, nrows=1)
                 self._data_by_key[data_key].to_csv(csv_current_path, mode='a', index=True, header=False)
             except:
                 self._data_by_key[data_key].to_csv(csv_current_path, mode='w', index=True, header=True)

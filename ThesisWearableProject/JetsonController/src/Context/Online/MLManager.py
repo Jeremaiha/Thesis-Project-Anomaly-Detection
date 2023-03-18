@@ -1,7 +1,7 @@
 from ..ManagerProtocol import ManagerProtocol
-from .ML_SelfMind import *
-from ..SandboxStates import ModelType, SystemState
 from .ML_Models import *
+from ..SandboxStates import ModelType, SystemState
+from .ML_Models import ML_SelfMind, ML_PatternMatch, ML_MemoryNNetwork
 
 
 class MLManager(ManagerProtocol):
@@ -25,12 +25,11 @@ class MLManager(ManagerProtocol):
         self._runnable_model = self._modes[key]
 
     def _run(self, dataDict=None):
-        if self._current_key_model not None:
+        if self._current_key_model is not None:
             if dataDict is None:
                 self._runnable_model._feed_with_data(dataDict)
             self._runnable_model._assemble()
             self._current_classification = self._runnable_model._predict()
-
 
     def _restart(self):
         self._current_key_model = None
@@ -54,6 +53,20 @@ class MLManager(ManagerProtocol):
                 state_score[1] = probability_result
 
         return state_score[0]
+
+
+# Snippet for MASS.
+# pattern_match = ML_PatternMatch()
+# pattern_match._feed_with_data({
+#     'pushups_file': './test-v2-10Pushups.csv',
+#     'Q_start': 8050,
+#     'Q_end': 11250,
+#     'T_start': 11000,
+#     'T_end': 15000
+# })
+# predictions = pattern_match._predict()
+# print(predictions)
+
 
 # End of ML class
  # def _detect_frames(self, data_key, data):

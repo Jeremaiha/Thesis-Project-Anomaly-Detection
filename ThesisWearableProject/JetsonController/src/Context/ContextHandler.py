@@ -51,6 +51,5 @@ class ContextHandler(ManagerProtocol):
 
     def __del__(self):
         print('Context Destructor - End')
-        # self._client.shutdown()
 
 # End

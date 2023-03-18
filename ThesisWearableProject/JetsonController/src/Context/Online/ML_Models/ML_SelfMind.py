@@ -28,7 +28,7 @@ class ML_SelfMind(ML_ModelProtocol):
         return True
 
     def _assemble(self) -> bool:
-        if self._state not ModelState.Complutable:
+        if self._state is not ModelState.Complutable:
             return False
         self._state = ModelState.Computing
 
@@ -36,7 +36,7 @@ class ML_SelfMind(ML_ModelProtocol):
         return True
 
     def _predict(self) -> dict:
-        if self._state not ModelState.Complutable:
+        if self._state is not ModelState.Complutable:
             return dict()
 
         self._state = ModelState.Done
@@ -67,7 +67,7 @@ class ML_SelfMind(ML_ModelProtocol):
         count = 0
         fsr_resistance = 800 # 800k Ohm
         all_keys = list(data_frame.columns)
-        fsr_keys = list(filter(is_fsr_key, all_keys))
+        fsr_keys = list(filter(self.is_fsr_key, all_keys))
         
         for fifo_index in range(0, number_of_rows-fifo_length, 1):
             start = time.time()
@@ -108,7 +108,7 @@ class ML_SelfMind(ML_ModelProtocol):
         score_df = None
         count = 0
         all_keys = list(data_frame.columns)
-        fsr_keys = list(filter(is_fsr_key, all_keys))
+        fsr_keys = list(filter(self.is_fsr_key, all_keys))
         
         for fifo_index in range(0, number_of_rows-fifo_length, 10):
             start = time.time()
@@ -142,7 +142,7 @@ class ML_SelfMind(ML_ModelProtocol):
         score_df = None
         count = 0
         all_keys = list(data_frame.columns)
-        fsr_keys = list(filter(is_fsr_key, all_keys))
+        fsr_keys = list(filter(self.is_fsr_key, all_keys))
         
         for fifo_index in range(0, number_of_rows-fifo_length, 1):
             start = time.time()
@@ -233,7 +233,7 @@ class ML_SelfMind(ML_ModelProtocol):
         return probability_fsr_agreement * (count_agreement / count_total) + decompose_percent_sum/100
 
     def __score_frame_walk(self, data_frame):
-        is_step_validated = validate_complete_step(data_frame)
+        is_step_validated = self.validate_complete_step(data_frame)
         if is_step_validated:
             return 1
         return 0
@@ -298,13 +298,13 @@ class ML_SelfMind(ML_ModelProtocol):
 
     def __score_seasonal_decomposition(self, data):
         column_key = data.columns[0]
-        result_mul = seasonal_decompose(data, model='multiplicative', freq=500)
+        result_mul = self.seasonal_decompose(data, model='multiplicative', freq=500)
         # Actual Values = Product of (Seasonal * Trend * Resid)
         df_reconstructed = pd.concat([result_mul.seasonal, result_mul.trend, result_mul.resid, result_mul.observed], axis=1)
         df_reconstructed.columns = ['seas', 'trend', 'resid', 'actual_values']
         df_reconstructed = df_reconstructed.dropna()
 
-        return float(is_walk_residual_multiplicative(df_reconstructed['resid'])) * 0.5 + float(is_walk_trend_multiplicative(df_reconstructed[['trend']])) * 0.5
+        return float(self.is_walk_residual_multiplicative(df_reconstructed['resid'])) * 0.5 + float(self.is_walk_trend_multiplicative(df_reconstructed[['trend']])) * 0.5
         
     def __is_walk_residual_multiplicative(self, data_resid):
         number_of_rows = data_resid.shape[0]
@@ -404,9 +404,9 @@ class ML_SelfMind(ML_ModelProtocol):
     def __ESD_Test(self, input_series, alpha, max_outliers):
         index_set = set()
         for iterations in range(max_outliers):
-            Gcritical = calculate_critical_value(len(input_series), alpha)
-            Gstat, max_index = grubbs_stat(input_series)
-            should_remove = check_G_values(Gstat, Gcritical, input_series, max_index)
+            Gcritical = self.calculate_critical_value(len(input_series), alpha)
+            Gstat, max_index = self.grubbs_stat(input_series)
+            should_remove = self.check_G_values(Gstat, Gcritical, input_series, max_index)
             # print('check - ')
             if should_remove:
                 index_set.add(max_index)            
@@ -424,7 +424,7 @@ class ML_SelfMind(ML_ModelProtocol):
         for i in range(0, number_of_rows-inner_window_length, inner_window_length):
             if i+inner_window_length >= number_of_rows-inner_window_length-count_outliers:
                 break
-            outlier_indexes = ESD_Test(data_frame.iloc[i:i+inner_window_length], 0.05, 1)
+            outlier_indexes = self.__ESD_Test(data_frame.iloc[i:i+inner_window_length], 0.05, 1)
             shifted_outlier_indexes = set()
             for index in outlier_indexes:
                 newValue = index + i
@@ -499,7 +499,7 @@ class ML_SelfMind(ML_ModelProtocol):
         result = keys.copy()
 
         for key in keys:            
-            isNoise = is_signal_noise(data[key]) or is_signal_saturated(data[key])            
+            isNoise = self.is_signal_noise(data[key]) or self.is_signal_saturated(data[key])            
             if isNoise:
                 result.remove(key)
         return result

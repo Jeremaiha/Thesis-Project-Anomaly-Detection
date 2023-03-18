@@ -9,11 +9,11 @@ class Microcontroller(ManagerProtocol):
     # Life-cycle
 
     def __init__(self):
+        self._columns_data = ['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8']
         self._Cache_Limit = 2000
-        self._cache = pd.DataFrame([], columns=['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8'])
+        self._cache = pd.DataFrame([], columns=self._columns_FSR)
         self._frame = self._cache.copy()
         self._cache_list = []
-
 
     def _start(self):
         self._targetController = self.find_teensy(baud_rate=2000000, timeout = 3)
@@ -35,7 +35,9 @@ class Microcontroller(ManagerProtocol):
     # Features
 
     def _flush_data(self):
-        current_frame = pd.DataFrame(self._cache_list, columns=['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8', 'Timestamp'])
+        columns = self._columns_data.copy()
+        columns.append('Timestamp')
+        current_frame = pd.DataFrame(self._cache_list, columns=columns)
         self._cache_list = []
         return current_frame
 
@@ -82,9 +84,7 @@ class Microcontroller(ManagerProtocol):
                 fsrs.append(self.int_from_bytes(bytearray([packet[index+14], packet[index+15]])))
                 fsrs.append(self.int_from_bytes(bytearray([packet[index+16], packet[index+17]])))
 
-                # result.append([piezo, fsrs[0], fsrs[1], fsrs[2], datetime.timestamp(datetime.now())])
                 result.append([piezo, fsrs[0], fsrs[1], fsrs[2], fsrs[3], fsrs[4], fsrs[5], fsrs[6], fsrs[7], datetime.timestamp(datetime.now())])
-                # result.append([piezo, fsrs[0], fsrs[1], datetime.timestamp(datetime.now())])
 
         return result
 

@@ -34,8 +34,7 @@ void SDManager::loop() {
 void SDManager::initializeSD() {
     Serial.print("Initializing SD card...");
 
-    if (!SD.begin(BUILTIN_SDCARD))
-    {
+    if (!SD.begin(BUILTIN_SDCARD)) {
         Serial.println("Could not initialize.");
         return;
     } else {
@@ -45,12 +44,10 @@ void SDManager::initializeSD() {
     Serial.println("Is volume available ?");
     Serial.println(volume.blocksPerCluster());
 }
-
 void SDManager::tryWrite(SensorsData* storage, uint16_t length) {
     if (storage == NULL) {
         return;
     }
-  
     int sizewritten = 0;
     File file = SD.open(currentRecordFileName, O_WRITE | O_CREAT);
     for (int16_t index = 0; index < length; index++) {
@@ -59,14 +56,11 @@ void SDManager::tryWrite(SensorsData* storage, uint16_t length) {
     file.close();    
     currentBatchCounter++;
 }
-
 void SDManager::updateRecordCountIfNeeded() {
     static int counterOfFiles = 1;
-
     if (recordsCounter == MaxRecords) {
         recordsCounter = 0;        
     }
-
     static bool shouldRenameRecord = true;
     if (shouldRenameRecord) {
         int recordsCounterCopy = counterOfFiles;
@@ -81,7 +75,6 @@ void SDManager::updateRecordCountIfNeeded() {
         currentRecordFileName = StrToCharArr(strResult);
         shouldRenameRecord = false;
     }
-    // Test Required..
     int batchesLimitPerFile = 3;
     counterOfFiles = counterOfFiles + 1;
     if (counterOfFiles%batchesLimitPerFile == 0) {
@@ -91,9 +84,3 @@ void SDManager::updateRecordCountIfNeeded() {
         counterOfFiles = 0;
     }
 }
-
-/*
-    -   Led turns it's state because of PeriodicTimer set to 500000..
-    -   every 'loop()' the recordsCounter gets to end and recreates the record, but why does it fuck it...
-    -   
-*/
