@@ -8,7 +8,7 @@ import math
 from scipy.stats import expon
 import time
 import abc
-from ML_ModelProtocol import *
+from .ML_ModelProtocol import *
 
 class ML_SelfMind(ML_ModelProtocol):
 

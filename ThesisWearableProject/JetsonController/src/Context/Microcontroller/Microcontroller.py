@@ -11,7 +11,7 @@ class Microcontroller(ManagerProtocol):
     def __init__(self):
         self._columns_data = ['piezo', 'fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7', 'fsr-8']
         self._Cache_Limit = 2000
-        self._cache = pd.DataFrame([], columns=self._columns_FSR)
+        self._cache = pd.DataFrame([], columns=self._columns_data)
         self._frame = self._cache.copy()
         self._cache_list = []
 

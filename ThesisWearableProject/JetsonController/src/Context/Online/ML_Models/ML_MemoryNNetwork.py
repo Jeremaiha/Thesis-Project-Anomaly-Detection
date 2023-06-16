@@ -8,7 +8,7 @@ import math
 from scipy.stats import expon
 import time
 import abc
-from ML_ModelProtocol import *
+from .ML_ModelProtocol import *
 import torch
 from torch import nn
 from sklearn.model_selection import train_test_split

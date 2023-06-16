@@ -11,26 +11,21 @@ class ModelState(IntEnum):
 
 class ML_ModelProtocol(abc.ABC):
     
-    @classmethod
     def __init__(self):
         pass
 
-    @classmethod
     @abc.abstractmethod
     def _feed_with_data(self, data) -> None:
         pass
-    
-    @classmethod
+
     @abc.abstractmethod
     def _assemble(self) -> None:
         pass
 
-    @classmethod
     @abc.abstractmethod
     def _predict(self) -> dict:
         pass
 
-    @classmethod
     def __del__(self):
         pass
 

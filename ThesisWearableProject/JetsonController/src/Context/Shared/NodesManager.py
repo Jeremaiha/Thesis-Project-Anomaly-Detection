@@ -4,6 +4,7 @@ from ..ManagerProtocol import ManagerProtocol
 from ..MyoMicrocontroller.MyoController import MyoRaw
 from ..Microcontroller.Microcontroller import Microcontroller
 from ..SandboxStates import NodesControllers, TermToSensors
+from .SimulatorManager import SimulatorManager
 
 class NodesManager(ManagerProtocol):
 
@@ -11,19 +12,29 @@ class NodesManager(ManagerProtocol):
     _data_by_key = {}
 
     def __init__(self):
-        self._microcontroller = Microcontroller()
+        self.simulator = SimulatorManager()
+        # self._microcontroller = Microcontroller()
         self.init_data_dict()
 
     def _start(self):
         try:
             # self._microcontroller._start()
-            self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
-            self._myo.connect()
-            return True
+            # self._myo = MyoRaw(sys.argv[1] if len(sys.argv) >= 2 else None)
+            # self._myo.connect()
+            if self.simulator is not None:
+                self.simulator._start()
+                return True
         except:
             return False
 
     def _run(self):
+        
+        self.simulator._run()
+        # Retrieve a batch of data sequentially from the CSV file using the simulator
+        data_batch = self.simulator.get_next_batch()
+        if data_batch is not None:
+            self.update_data(key=TermToSensors.CSVData.value, data=data_batch)
+
         # Teensy -
         try:
             self._microcontroller._run()
@@ -50,6 +61,7 @@ class NodesManager(ManagerProtocol):
 
     def _restart(self):
         print('restart')
+        self.simulator._restart()
         
     def __del__(self):
         print('Destructor call.')
@@ -63,12 +75,20 @@ class NodesManager(ManagerProtocol):
 
     def init_data_dict(self):
         self._data_by_key = {}
-        keys = [TermToSensors.Myo_EMG.value, TermToSensors.Myo_Motion.value, TermToSensors.Teensy.value]
+        keys = [TermToSensors.CSVData, TermToSensors.Myo_EMG.value, TermToSensors.Myo_Motion.value, TermToSensors.Teensy.value]
         for key in keys:
             self._data_by_key[key] = None
 
     def update_data(self, key, data):
-        if data.shape[0] < 1:
+        # Handle the data size check differently for different data types
+        if isinstance(data, list):
+            data_len = len(data)
+        elif hasattr(data, 'shape'):  # Numpy arrays and Pandas DataFrames have shape attribute
+            data_len = data.shape[0]
+        else:
+            raise ValueError("Invalid data type. Expected list, Numpy array or Pandas DataFrame.")
+        
+        if data_len < 1:
             return
         # print('Dict:')
         # print(self._data_by_key)

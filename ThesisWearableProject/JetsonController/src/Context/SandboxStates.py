@@ -51,6 +51,8 @@ class TermToSensors(str, Enum):
     Teensy = 'Teensy'
     Myo_Motion = 'MyoMotion'
     Myo_EMG = 'MyoEMG'
+    CSVData = 'CSV'  # Make sure this line exists
+
     
     def values():
         return [member.value for member in TermToSensors]

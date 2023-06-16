@@ -8,7 +8,7 @@ import scipy.stats as stats
 import math
 from scipy.stats import expon
 import time
-from ML_ModelProtocol import *
+from .ML_ModelProtocol import *
 
 
 class ML_PatternMatch(ML_ModelProtocol):

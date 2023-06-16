@@ -138,6 +138,18 @@ def show_avg_signals():
     plt.show()
     
 show_avg_signals()
+#%%
+table = walk_v3.loc[(walk_v3['Seconds'] >= 20) & (walk_v3['Seconds'] <= 30), ['Seconds', 'fsr[2]']]
+
+x = walk_v3['Seconds']
+y = walk_v3['fsr']
+
+plt.plot(x, y)
+plt.xlabel('Seconds')
+plt.ylabel('fsr')
+plt.title('Plot of fsr over time')
+plt.show()
+
 
 #%% -- Test Hypothesis
 from statsmodels.tsa.stattools import adfuller, kpss, zivot_andrews
