@@ -7,9 +7,9 @@ import pandas as pd
 class SimulatorManager(ManagerProtocol):
     
     def __init__(self):
-        self.batch_size = 2000
+        self.batch_size = 4000
         self.current_directory = os.path.dirname(os.path.abspath(__file__))
-        self.data_directory = os.path.join(self.current_directory, "Data/")
+        self.data_directory = os.path.join(self.current_directory, "Data/Walk")
         self.csv_files = []
         self.current_csv_file = None
         self.current_csv_reader = None

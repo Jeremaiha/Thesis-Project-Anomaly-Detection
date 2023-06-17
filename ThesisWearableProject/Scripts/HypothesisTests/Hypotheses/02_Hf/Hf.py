@@ -142,11 +142,11 @@ show_avg_signals()
 table = walk_v3.loc[(walk_v3['Seconds'] >= 20) & (walk_v3['Seconds'] <= 30), ['Seconds', 'fsr[2]']]
 
 x = walk_v3['Seconds']
-y = walk_v3['fsr']
+y = walk_v3['fsr[2]']
 
 plt.plot(x, y)
 plt.xlabel('Seconds')
-plt.ylabel('fsr')
+plt.ylabel('fsr[2]')
 plt.title('Plot of fsr over time')
 plt.show()
 

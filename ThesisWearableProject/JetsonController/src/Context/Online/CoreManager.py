@@ -39,7 +39,7 @@ class CoreManager(ManagerProtocol):
             if nodes_data_dict[node_key] is not None:
                 self._save_to_frames(node_key, nodes_data_dict[node_key])
         
-        self._mlManager._run()
+        self._mlManager._run(self._data_by_key)
 
     def _restart(self):
         self.__init__()

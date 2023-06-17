@@ -42,6 +42,7 @@ class ContextHandler(ManagerProtocol):
         with concurrent.futures.ThreadPoolExecutor() as executor:        
             self._coreManager._run(result)
         self._systemState = self._coreManager.current_system_state()
+        print('System Current State: ' + str(self._systemState))
         
     def _restart(self):
         print('Context Restart')

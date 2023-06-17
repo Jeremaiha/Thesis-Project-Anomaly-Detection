@@ -12,7 +12,7 @@ class Main(ManagerProtocol):
 
     def __init__(self):
         self.contextHandler = ContextHandler()
-        self.increment = 1 if ExecutionState.Current() == ExecutionState.Debug else 0.001
+        self.increment = 0.00001 if ExecutionState.Current() == ExecutionState.Debug else 0.01
         self._restart()
 
     def _start(self) -> None:

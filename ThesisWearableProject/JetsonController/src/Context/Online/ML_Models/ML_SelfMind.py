@@ -8,8 +8,9 @@ import math
 from scipy.stats import expon
 import time
 import abc
+from statsmodels.tsa.seasonal import seasonal_decompose
 from .ML_ModelProtocol import *
-
+from ...SandboxStates import *
 class ML_SelfMind(ML_ModelProtocol):
 
     # Life Cycle
@@ -18,12 +19,15 @@ class ML_SelfMind(ML_ModelProtocol):
         self._input = None
         self._processed_data = None
         self._predictions = dict()
+        self.stream_shift = 700
 
     def _feed_with_data(self, data) -> bool:
         if data is None:
             self._state = ModelState.Blocked
             return False
-
+        
+        self._processed_data = data[TermToSensors.CSVData]
+        self._processed_data = self._processed_data[['fsr-1', 'fsr-2', 'fsr-3']]
         self._state = ModelState.Complutable
         return True
 
@@ -31,6 +35,28 @@ class ML_SelfMind(ML_ModelProtocol):
         if self._state is not ModelState.Complutable:
             return False
         self._state = ModelState.Computing
+        
+        # Calculate Walk
+        result = self.scan_stream_activity_walk(self._processed_data)
+        self._predictions[SystemState.Walk] = max(result[SystemState.Walk])
+        
+        # Calculate Idle
+        result = self.scan_stream_idle(self._processed_data)
+        self._predictions[SystemState.Idle] = max(result[SystemState.Idle])
+        
+        # Calculate Anomaly
+        result = self.scan_stream_hit(self._processed_data)
+        self._predictions[SystemState.Anomaly] = max(result[SystemState.Anomaly])
+        
+        # if (result[SystemState.Walk] > 0.45).any():
+        #     print("There exists a value greater than 0.6 in the 'Activity-Walk' column.")
+        #     self._predictions[SystemState.Walk] = True
+        # else:
+        #     self._predictions[SystemState.Walk] = False
+        #     print("No value greater than 0.6 exists in the 'Activity-Walk' column.")
+        
+        # print(result.head())
+        # print(result.tail())
 
         self._state = ModelState.Complutable
         return True
@@ -49,48 +75,48 @@ class ML_SelfMind(ML_ModelProtocol):
         return self._state
 
     def _teensy_detect_activity_self(self, current_frame):
-        result = self._SelfMind.scan_stream_activity_walk(current_frame)
-        maxWalkScore = result['Activity-Walk'].max()
+        result = self.scan_stream_activity_walk(current_frame)
+        maxWalkScore = result[SystemState.Walk].max()
         print('Walk Score:' + str(maxWalkScore))
 
     def _teensy_detect_anomaly_self(self, current_frame):
-        result = self._SelfMind.scan_stream_hit(current_frame)
-        maxHitScore = result['Anomaly-Hit'].max()
+        result = self.scan_stream_hit(current_frame)
+        maxHitScore = result[SystemState.Anomaly].max()
         print('Max Hit Score: ' + str(maxHitScore))
 
     # Features
 
-    def scan_stream_hit(self, data_frame):
+    def scan_stream_hit(self, data_frame):        
         number_of_rows = data_frame.shape[0]
         fifo_length = 1000
         cumulative_score_df = None
         count = 0
         fsr_resistance = 800 # 800k Ohm
         all_keys = list(data_frame.columns)
-        fsr_keys = list(filter(self.is_fsr_key, all_keys))
+        fsr_keys = list(filter(self._is_fsr_key, all_keys))
         
-        for fifo_index in range(0, number_of_rows-fifo_length, 1):
+        for fifo_index in range(0, number_of_rows-fifo_length, self.stream_shift):
             start = time.time()
-            print('index: ' + str(fifo_index))
+            # print('index: ' + str(fifo_index))
             fifo_frame = data_frame.iloc[fifo_index:fifo_index+fifo_length]
 
-            filtered_fsr_keys = self.__get_sanity_keys(fifo_frame, fsr_keys)
+            filtered_fsr_keys = self._get_sanity_keys(fifo_frame, fsr_keys)
             fsr_keys = filtered_fsr_keys # Optimization: Don't check deleted keys again.
             prob_hit_by_fsr = dict(zip(filtered_fsr_keys, zip(len(filtered_fsr_keys) * [0])))
             
             for fsr_key in filtered_fsr_keys:
-                nonoutlier_frame = self.__convert_to_voltage(fifo_frame[fsr_key], fsr_resistance)
-                nonoutlier_frame = self.__scan_stream_outliers(nonoutlier_frame)
-                nonoutlier_frame = self.__scan_grubb_outliers(nonoutlier_frame)
+                nonoutlier_frame = self._convert_to_voltage(fifo_frame[fsr_key], fsr_resistance)
+                nonoutlier_frame = self._scan_stream_outliers(nonoutlier_frame)
+                nonoutlier_frame = self._scan_grubb_outliers(nonoutlier_frame)
                 nonoutlier_frame = nonoutlier_frame.rolling(window=200).mean().dropna()
-                frame_score = self.__score_frame(nonoutlier_frame)
+                frame_score = self._score_frame(nonoutlier_frame)
                 prob_hit_by_fsr[fsr_key] = frame_score
 
             # Final Score for all.
             ordered_prob_hit_by_fsr = {key: val for key, val in sorted(prob_hit_by_fsr.items(), key = lambda ele: ele[1], reverse=True)}
-            final_score = self.__score_fsrs(ordered_prob_hit_by_fsr)
+            final_score = self._score_fsrs(ordered_prob_hit_by_fsr)
             data = [[final_score]]
-            row = pd.DataFrame(data, columns=['Anomaly-Hit'])
+            row = pd.DataFrame(data, columns=[SystemState.Anomaly])
             
             if cumulative_score_df is None:
                 cumulative_score_df = row
@@ -98,7 +124,7 @@ class ML_SelfMind(ML_ModelProtocol):
                 cumulative_score_df = cumulative_score_df.append(row)
             
             end = time.time()
-            print("The time of execution of above program is :", end-start)
+            # print("The time of execution of above program is :", end-start)
          
         return cumulative_score_df        
 
@@ -108,23 +134,23 @@ class ML_SelfMind(ML_ModelProtocol):
         score_df = None
         count = 0
         all_keys = list(data_frame.columns)
-        fsr_keys = list(filter(self.is_fsr_key, all_keys))
+        fsr_keys = list(filter(self._is_fsr_key, all_keys))
         
-        for fifo_index in range(0, number_of_rows-fifo_length, 10):
+        for fifo_index in range(0, number_of_rows-fifo_length, self.stream_shift):
             start = time.time()
-            print('index: ' + str(fifo_index))
+            # print('index: ' + str(fifo_index))
             fifo_frame = data_frame.iloc[fifo_index:fifo_index+fifo_length]
-            filtered_fsr_keys = self.__get_sanity_keys(fifo_frame.iloc[int(fifo_frame.shape[0]/2) + int(fifo_frame.shape[0]/4):], fsr_keys)
+            filtered_fsr_keys = self._get_sanity_keys(fifo_frame.iloc[int(fifo_frame.shape[0]/2) + int(fifo_frame.shape[0]/4):], fsr_keys)
             fsr_keys = filtered_fsr_keys # Optimization: Don't check deleted keys again.
             min_score = 1
             for fsr_key in filtered_fsr_keys:
                 outlierFrame = fifo_frame[fsr_key].rolling(window=200).mean().dropna()
                 pct_frame = outlierFrame.pct_change(periods=200)
                 # current_score = score_activity_idle_via_pct(pct_frame)
-                current_score = self.__score_activity_idle_via_MW(outlierFrame)
+                current_score = self._score_activity_idle_via_MW(outlierFrame)
                 min_score = min(current_score, min_score)
             data = [[min_score]]
-            row = pd.DataFrame(data, columns=['Activity-Idle'])
+            row = pd.DataFrame(data, columns=[SystemState.Idle])
             
             if score_df is None:
                 score_df = row
@@ -132,23 +158,24 @@ class ML_SelfMind(ML_ModelProtocol):
                 score_df = score_df.append(row)
             
             end = time.time()
-            print("The time of execution of above program is :", end-start)
+            # print("The time of execution of above program is :", end-start)
         
         return score_df
 
     def scan_stream_activity_walk(self, data_frame):
+        # data_frame = data_frame[['fsr[0]', 'fsr[1]', 'fsr[2]', 'fsr[3]']]
         number_of_rows = data_frame.shape[0]
         fifo_length = 2000
         score_df = None
         count = 0
         all_keys = list(data_frame.columns)
-        fsr_keys = list(filter(self.is_fsr_key, all_keys))
+        fsr_keys = list(filter(self._is_fsr_key, all_keys))
         
-        for fifo_index in range(0, number_of_rows-fifo_length, 1):
+        for fifo_index in range(0, number_of_rows-fifo_length, self.stream_shift):
             start = time.time()
-            print('index: ' + str(fifo_index))
+            # print('index: ' + str(fifo_index))
             fifo_frame = data_frame.iloc[fifo_index:fifo_index+fifo_length]
-            filtered_fsr_keys = self.__get_sanity_keys(fifo_frame.iloc[int(fifo_frame.shape[0]/2) + int(fifo_frame.shape[0]/4):], fsr_keys)
+            filtered_fsr_keys = self._get_sanity_keys(fifo_frame.iloc[int(fifo_frame.shape[0]/2) + int(fifo_frame.shape[0]/4):], fsr_keys)
         
             fsr_keys = filtered_fsr_keys # Optimization: Don't check deleted keys again.
             seas_decom_prob_walk_by_fsr = dict(zip(filtered_fsr_keys, zip(len(filtered_fsr_keys) * [0])))
@@ -158,14 +185,14 @@ class ML_SelfMind(ML_ModelProtocol):
                 nonoutlier_frame = fifo_frame[[fsr_key]]
                 # A more aggresive filter for smoother signal recognition, 1/4 second smooth.
                 nonoutlier_frame = nonoutlier_frame.rolling(window=200).mean().dropna()            
-                fft_frame = self.__convert_to_fft_signal(nonoutlier_frame)
-                frame_agreement_score += self.__score_frame_walk(fft_frame[[fsr_key]])
-                seas_decom_prob_walk_by_fsr[fsr_key] = self.__score_seasonal_decomposition(nonoutlier_frame[[fsr_key]])
+                fft_frame = self._convert_to_fft_signal(nonoutlier_frame)
+                frame_agreement_score += self._score_frame_walk(fft_frame[[fsr_key]])
+                seas_decom_prob_walk_by_fsr[fsr_key] = self._score_seasonal_decomposition(nonoutlier_frame[[fsr_key]])
         
             # Final Score for all.
-            frame_score = self.__probability_of_step(frame_agreement_score, seas_decom_prob_walk_by_fsr)
+            frame_score = self._probability_of_step(frame_agreement_score, seas_decom_prob_walk_by_fsr)
             data = [[frame_score]]
-            row = pd.DataFrame(data, columns=['Activity-Walk'])
+            row = pd.DataFrame(data, columns=[SystemState.Walk])
             
             if score_df is None:
                 score_df = row
@@ -173,13 +200,13 @@ class ML_SelfMind(ML_ModelProtocol):
                 score_df = score_df.append(row)
             
             end = time.time()
-            print("The time of execution of above program is :", end-start)
+            # print("The time of execution of above program is :", end-start)
 
         return score_df
 
     # Helpers
 
-    def __score_activity_idle_via_pct(self, pct_frame):
+    def _score_activity_idle_via_pct(self, pct_frame):
         x = np.arange(0, 1, 0.001)
         y = expon.cdf(x, 0, 0.00001)
         y = 1-y
@@ -193,7 +220,7 @@ class ML_SelfMind(ML_ModelProtocol):
         distribution_index = result[0][0]
         return y[distribution_index]
 
-    def __score_activity_idle_via_MW(self, fifo_frame):
+    def _score_activity_idle_via_MW(self, fifo_frame):
         number_of_rows = fifo_frame.shape[0]
         inner_window_length = 10
         x = np.arange(0, 100, 0.01)
@@ -218,7 +245,7 @@ class ML_SelfMind(ML_ModelProtocol):
         
         return min_frame_score
 
-    def __probability_of_step(self, count_agreement, decompose_score_by_fsr):
+    def _probability_of_step(self, count_agreement, decompose_score_by_fsr):
         count_total = len(decompose_score_by_fsr)
         probability_fsr_agreement = 0.5
         probability_ARMA = 1 - probability_fsr_agreement
@@ -232,13 +259,17 @@ class ML_SelfMind(ML_ModelProtocol):
 
         return probability_fsr_agreement * (count_agreement / count_total) + decompose_percent_sum/100
 
-    def __score_frame_walk(self, data_frame):
-        is_step_validated = self.validate_complete_step(data_frame)
-        if is_step_validated:
-            return 1
-        return 0
+    def _score_frame_walk(self, data_frame):
+        try:
+            is_step_validated = self._validate_complete_step(data_frame)
+            if is_step_validated:
+                return 1
+            return 0
+        except Exception as e:
+            print(f"Exception occurred on data: {str(data_frame.columns[0])}")
+            return 0
 
-    def __validate_complete_step(self, data_frame):
+    def _validate_complete_step(self, data_frame):
         data_frame.columns = [column.replace("-", "_") for column in data_frame.columns]
         key = data_frame.columns[0]
         number_of_rows = data_frame.shape[0]
@@ -264,7 +295,11 @@ class ML_SelfMind(ML_ModelProtocol):
                 right_diff_frame = data_frame.iloc[right_max_idx:right_min_idx].diff().dropna()
                 mid_diff_frame = data_frame.iloc[left_min_idx:right_max_idx].diff().dropna()
                 # Validate all values are decaying... if shape < m, a parameter for small deviation.
-                # print('second')            
+                # print('second')        
+                # print(left_diff_frame.head())
+                # print(left_diff_frame.tail())
+                # print(right_diff_frame.head())
+                # print(right_diff_frame.tail())
                 if left_diff_frame.query(key + ' > 0').shape[0] == 0 and right_diff_frame.query(key + ' > 0').shape[0] == 0 and mid_diff_frame.query(key + ' < 0').shape[0] == 0:
                     # print('third')
                     # Verify edges as peaks and not just max
@@ -275,7 +310,7 @@ class ML_SelfMind(ML_ModelProtocol):
 
         return False
 
-    def __convert_to_fft_signal(self, data_frame):
+    def _convert_to_fft_signal(self, data_frame):
         key = data_frame.columns[0]
         f = data_frame[key].astype(np.float32).to_numpy()
         # print(f)
@@ -296,17 +331,17 @@ class ML_SelfMind(ML_ModelProtocol):
         result[key] = result[key].apply(lambda x: round(x.real))
         return result
 
-    def __score_seasonal_decomposition(self, data):
+    def _score_seasonal_decomposition(self, data):
         column_key = data.columns[0]
-        result_mul = self.seasonal_decompose(data, model='multiplicative', freq=500)
+        result_mul = seasonal_decompose(data, model='multiplicative', period=500)
         # Actual Values = Product of (Seasonal * Trend * Resid)
         df_reconstructed = pd.concat([result_mul.seasonal, result_mul.trend, result_mul.resid, result_mul.observed], axis=1)
         df_reconstructed.columns = ['seas', 'trend', 'resid', 'actual_values']
         df_reconstructed = df_reconstructed.dropna()
 
-        return float(self.is_walk_residual_multiplicative(df_reconstructed['resid'])) * 0.5 + float(self.is_walk_trend_multiplicative(df_reconstructed[['trend']])) * 0.5
+        return float(self._is_walk_residual_multiplicative(df_reconstructed['resid'])) * 0.5 + float(self._is_walk_trend_multiplicative(df_reconstructed[['trend']])) * 0.5
         
-    def __is_walk_residual_multiplicative(self, data_resid):
+    def _is_walk_residual_multiplicative(self, data_resid):
         number_of_rows = data_resid.shape[0]
         window_length = 10
         for i in range(0, number_of_rows-window_length, 10):
@@ -318,7 +353,7 @@ class ML_SelfMind(ML_ModelProtocol):
                 return False
         return True
 
-    def __is_walk_trend_multiplicative(self, data_trend):
+    def _is_walk_trend_multiplicative(self, data_trend):
         key = data_trend.columns[0]
         frame_min_index = (data_trend.idxmin())[0]
         frame_max_index = (data_trend.idxmax())[0]
@@ -335,7 +370,7 @@ class ML_SelfMind(ML_ModelProtocol):
         return False
 
     # %% Let's generate an arbitrary formula to satisfy a hit prediction.
-    def __score_fsrs(self, fsrs_dict):
+    def _score_fsrs(self, fsrs_dict):
         ordered_keys = fsrs_dict.keys()
         splits_count = len(ordered_keys)
 
@@ -361,13 +396,13 @@ class ML_SelfMind(ML_ModelProtocol):
         for key in ordered_keys:
             result_sum += fsrs_dict[key] * probability_factor[factors_index]
             factors_index += 1
-        print(result_sum)
+        # print(result_sum)
         return result_sum
 
-    def __is_fsr_key(self, key):
+    def _is_fsr_key(self, key):
         return str.__contains__(key, 'fsr')
 
-    def __convert_to_voltage(self, data_frame, resistance):
+    def _convert_to_voltage(self, data_frame, resistance):
         input_voltage = 3.3
         teensy_res_bit = math.pow(2, 12)
         voltage_frame = data_frame.copy()
@@ -375,7 +410,7 @@ class ML_SelfMind(ML_ModelProtocol):
         voltage_frame = voltage_frame.apply(lambda x: (x * (input_voltage/teensy_res_bit)/resistance))
         return voltage_frame
 
-    def __grubbs_stat(self, y):
+    def _grubbs_stat(self, y):
         std_dev = np.std(y)
         avg_y = np.mean(y)
         abs_val_minus_avg = abs(y - avg_y)
@@ -385,7 +420,7 @@ class ML_SelfMind(ML_ModelProtocol):
         # print("Grubbs Statistics Value : {}".format(Gcal))
         return Gcal, max_ind
 
-    def __calculate_critical_value(self, size, alpha):
+    def _calculate_critical_value(self, size, alpha):
         t_dist = stats.t.ppf(1 - alpha / (2 * size), size - 2)
         numerator = (size - 1) * np.sqrt(np.square(t_dist))
         denominator = np.sqrt(size) * np.sqrt(size - 2 + np.square(t_dist))
@@ -393,7 +428,7 @@ class ML_SelfMind(ML_ModelProtocol):
         # print("Grubbs Critical Value: {}".format(critical_value))
         return critical_value
 
-    def __check_G_values(self, Gs, Gc, inp, max_index):
+    def _check_G_values(self, Gs, Gc, inp, max_index):
         if Gs > Gc:
             # print('{} is an outlier. G > G-critical: {:.4f} > {:.4f} \n'.format(inp[max_index], Gs, Gc))
             return True
@@ -401,12 +436,12 @@ class ML_SelfMind(ML_ModelProtocol):
             # print('{} is not an outlier. G > G-critical: {:.4f} > {:.4f} \n'.format(inp[max_index], Gs, Gc))
             return False
 
-    def __ESD_Test(self, input_series, alpha, max_outliers):
+    def _ESD_Test(self, input_series, alpha, max_outliers):
         index_set = set()
         for iterations in range(max_outliers):
-            Gcritical = self.calculate_critical_value(len(input_series), alpha)
-            Gstat, max_index = self.grubbs_stat(input_series)
-            should_remove = self.check_G_values(Gstat, Gcritical, input_series, max_index)
+            Gcritical = self._calculate_critical_value(len(input_series), alpha)
+            Gstat, max_index = self._grubbs_stat(input_series)
+            should_remove = self._check_G_values(Gstat, Gcritical, input_series, max_index)
             # print('check - ')
             if should_remove:
                 index_set.add(max_index)            
@@ -414,7 +449,7 @@ class ML_SelfMind(ML_ModelProtocol):
         
         return index_set
 
-    def __scan_grubb_outliers(self, data_frame):
+    def _scan_grubb_outliers(self, data_frame):
         number_of_rows = data_frame.shape[0]
         inner_window_length = 15# int(number_of_row-1)
         index_set = set()
@@ -424,7 +459,7 @@ class ML_SelfMind(ML_ModelProtocol):
         for i in range(0, number_of_rows-inner_window_length, inner_window_length):
             if i+inner_window_length >= number_of_rows-inner_window_length-count_outliers:
                 break
-            outlier_indexes = self.__ESD_Test(data_frame.iloc[i:i+inner_window_length], 0.05, 1)
+            outlier_indexes = self._ESD_Test(data_frame.iloc[i:i+inner_window_length], 0.05, 1)
             shifted_outlier_indexes = set()
             for index in outlier_indexes:
                 newValue = index + i
@@ -439,7 +474,34 @@ class ML_SelfMind(ML_ModelProtocol):
 
         return nonOutlier_data
 
-    def __score_frame(self, data_frame):
+    def _scan_stream_outliers(self, data_frame):
+        # return data_frame
+        nonOutlier_data = data_frame.copy()
+        number_of_rows = data_frame.shape[0]
+        inner_window_length = int(number_of_rows/10)#int(number_of_rows/200)
+        count_outliers = 0
+        outlier_scalar = 2
+        index_set = set()
+
+        for i in range(0, number_of_rows-inner_window_length-count_outliers, 5):
+            window_arr = nonOutlier_data.iloc[i:i+inner_window_length-1].to_numpy()
+            window_mean = np.mean(window_arr)
+            window_std = np.std(window_arr, ddof=1)
+            if i+inner_window_length >= number_of_rows-inner_window_length-count_outliers:
+                # print('Ended scanning.')
+                break
+            last_window_val = nonOutlier_data.iloc[i+inner_window_length]
+            outlier_upper_bound = window_mean + outlier_scalar * window_std
+            outlier_lower_bound = window_mean - outlier_scalar * window_std
+            if last_window_val > outlier_upper_bound or last_window_val < outlier_lower_bound: # Outlier
+                # index_set.add(i+inner_window_length)
+                nonOutlier_data = nonOutlier_data.drop([nonOutlier_data.index[i+inner_window_length]])
+                count_outliers += 1
+                # print('did remove at index ' + str(i+inner_window_length))
+
+        return nonOutlier_data
+
+    def _score_frame(self, data_frame):
         x = np.arange(0, 1, 0.0001)
         y = expon.cdf(x, 0, 0.3)
         epsilon = 0.01
@@ -462,7 +524,7 @@ class ML_SelfMind(ML_ModelProtocol):
 
         return min_tuple[1]
 
-    def __is_signal_noise(self, data):
+    def _is_signal_noise(self, data):
         number_of_rows = data.shape[0]
         window = 100
         max_fsr_limit = 4095
@@ -484,7 +546,7 @@ class ML_SelfMind(ML_ModelProtocol):
 
         return False
 
-    def __is_signal_saturated(self, data):
+    def _is_signal_saturated(self, data):
         number_of_rows = data.shape[0]
         window = 100
         
@@ -495,11 +557,11 @@ class ML_SelfMind(ML_ModelProtocol):
                 return True
         return False
 
-    def __get_sanity_keys(self, data, keys):
+    def _get_sanity_keys(self, data, keys):
         result = keys.copy()
 
         for key in keys:            
-            isNoise = self.is_signal_noise(data[key]) or self.is_signal_saturated(data[key])            
+            isNoise = self._is_signal_noise(data[key]) or self._is_signal_saturated(data[key])            
             if isNoise:
                 result.remove(key)
         return result
