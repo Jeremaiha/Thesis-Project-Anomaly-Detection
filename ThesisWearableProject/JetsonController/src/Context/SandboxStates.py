@@ -18,6 +18,7 @@ class SystemState(Enum):
     Walk = 'walk'
     Jump = 'jump'
     Squat = 'squat'
+    Pushup = 'pushup'
 
     def values():
         return [member.value for member in SystemState]

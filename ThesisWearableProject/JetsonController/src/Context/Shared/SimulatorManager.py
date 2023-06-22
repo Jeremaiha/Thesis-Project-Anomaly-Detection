@@ -9,7 +9,7 @@ class SimulatorManager(ManagerProtocol):
     def __init__(self):
         self.batch_size = 4000
         self.current_directory = os.path.dirname(os.path.abspath(__file__))
-        self.data_directory = os.path.join(self.current_directory, "Data/Walk")
+        self.data_directory = os.path.join(self.current_directory, "Data/Anomaly")
         self.csv_files = []
         self.current_csv_file = None
         self.current_csv_reader = None
@@ -57,16 +57,22 @@ class SimulatorManager(ManagerProtocol):
 
     def get_next_batch(self):
         if len(self.batch_placeholder) < self.batch_size and (self.csv_files or self.current_csv_file is not None):
-            self._run()
+            while len(self.batch_placeholder) < self.batch_size and not self.current_csv_file.empty:
+                try:
+                    row = self.current_csv_file.iloc[0]  # Get the first row
+                    self.batch_placeholder.append(row.to_dict())  # Assuming that row is a series
+                    self.current_csv_file = self.current_csv_file.iloc[1:]  # Remove the first row
+                except IndexError:
+                    self.close_csv_file()
+                    if self.csv_files:  # If more files are available, initiate the next one
+                        csv_file_path = self.csv_files.pop(0)
+                        self.init_csv_reader(csv_file_path)
 
         batch = self.batch_placeholder[:self.batch_size]
         self.batch_placeholder = self.batch_placeholder[self.batch_size:]
         df = pd.DataFrame(batch)
         fsr_columns = [col for col in df.columns if 'fsr' in col.lower()]
         return df[fsr_columns]
-
-
-
 
     def _start(self):
         self.init_csv_files()

@@ -9,7 +9,8 @@ import math
 from scipy.stats import expon
 import time
 from .ML_ModelProtocol import *
-
+from ...SandboxStates import *
+import os
 
 class ML_PatternMatch(ML_ModelProtocol):
     def __init__(self):
@@ -18,17 +19,36 @@ class ML_PatternMatch(ML_ModelProtocol):
         self._processed_data = None
         self._predictions = dict()
         self.epsilon = 1.5
-
-    def _feed_with_data(self, data) -> None:
-        self._input = data
-        self.pushups_df = pd.read_csv(data['walk_file'])
+        self.csv_files = []
+        self.current_directory = os.path.dirname(os.path.abspath(__file__))
+        self.data_directory = os.path.join(self.current_directory, "DataSample/")
+        
+        if os.path.exists(self.data_directory) and os.path.isdir(self.data_directory):
+            for filename in os.listdir(self.data_directory):
+                if filename.endswith(".csv"):
+                    self.csv_files.append(os.path.join(self.data_directory, filename))
+                    print('Found csv: '+ filename)
+        self.pushups_df = pd.read_csv(self.csv_files.pop(0)) # pushups
         self.pushups_df = self.pushups_df.iloc[2000:36000].rolling(window=1000).mean().dropna()
-        self.Q_df = self.pushups_df['fsr-2'].iloc[data['Q_start']:data['Q_end']]
-        self.T_df = self.pushups_df['fsr-5'].iloc[data['T_start']:data['T_end']]
+        
+    def _feed_with_data(self, data) -> bool:
+        if data is None:
+            self._state = ModelState.Blocked
+            return False
+        self._input = data
+        self._state = ModelState.Complutable
+        
+    def _assemble(self) -> bool:
+        if self._state is not ModelState.Complutable:
+            return False
+        self.Q_df = self._input[TermToSensors.CSVData]
+        self.Q_df = self.Q_df['fsr-0']
+        # self.Q_df = self._input[TermToSensors.CSVData].mean(axis=1)
+        self.T_df = self.pushups_df['fsr-5']
+        
         self.distance_profile = stumpy.mass(self.Q_df, self.T_df)
-
-    def _assemble(self) -> None:
-        pass
+        self._state = ModelState.Computing
+        return True
 
     def _predict(self) -> dict:
         idx = np.argmin(self.distance_profile)
@@ -41,11 +61,8 @@ class ML_PatternMatch(ML_ModelProtocol):
         min_change = min(Q_z_norm - nn_z_norm)
 
         # Check if the pattern matches within the given threshold
-        if max_change < self.epsilon or abs(min_change) < self.epsilon:
-            self._predictions['pattern_match'] = True
-        else:
-            self._predictions['pattern_match'] = False
-
+        self._predictions[SystemState.Pushup] = 1.0 if max_change < self.epsilon or abs(min_change) < self.epsilon else 0.0
+        self._state = ModelState.Done
         return self._predictions
 
     def __del__(self):

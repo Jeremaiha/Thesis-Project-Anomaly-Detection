@@ -12,11 +12,11 @@ from statsmodels.tsa.seasonal import seasonal_decompose
 
 #%% Read Offline Data..
 
-# offlineStream = pd.read_csv('./04_Office_Walk.csv')
-offlineStream = pd.read_csv('./walk-slow-clearSurface-noSteep.csv')
-# offlineStream = offlineStream[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7']].rolling(window=300).mean().dropna()
-offlineStream = offlineStream[['fsr[0]', 'fsr[1]', 'fsr[2]', 'fsr[3]', 'fsr[8]', 'fsr[10]','fsr[12]']].rolling(window=300).mean().dropna()
-# offlineStream = offlineStream.iloc[20000:70000]
+offlineStream = pd.read_csv('./04_Office_Walk.csv')
+# offlineStream = pd.read_csv('./walk-slow-clearSurface-noSteep.csv')
+offlineStream = offlineStream[['fsr-1', 'fsr-2', 'fsr-3', 'fsr-4', 'fsr-5', 'fsr-6', 'fsr-7']].rolling(window=300).mean().dropna()
+# offlineStream = offlineStream[['fsr[0]', 'fsr[1]', 'fsr[2]', 'fsr[3]', 'fsr[8]', 'fsr[10]','fsr[12]']].rolling(window=300).mean().dropna()
+offlineStream = offlineStream.iloc[20000:70000]
 offlineStream.plot()
 #%%
 avg_walk_v2 = offlineStream.mean(axis=1)
@@ -367,7 +367,7 @@ plt.xlabel('Timestamp')
 plt.ylabel('fsr-7')
 plt.show()
 # %%
-result_mul = seasonal_decompose(offlineStream[['fsr-7']].rolling(window=1000).mean().dropna(), model='additive', freq=2000)
+result_mul = seasonal_decompose(offlineStream[['fsr-7']].rolling(window=1000).mean().dropna(), model='additive', period=2000)
 # %%
 df_reconstructed = pd.concat([result_mul.seasonal, result_mul.trend, result_mul.resid, result_mul.observed], axis=1)
 df_reconstructed.columns = ['seas', 'trend', 'resid', 'actual_values']

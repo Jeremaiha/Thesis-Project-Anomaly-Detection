@@ -19,15 +19,14 @@ class ML_SelfMind(ML_ModelProtocol):
         self._input = None
         self._processed_data = None
         self._predictions = dict()
-        self.stream_shift = 700
+        self.stream_shift = 300
 
     def _feed_with_data(self, data) -> bool:
         if data is None:
             self._state = ModelState.Blocked
             return False
-        
         self._processed_data = data[TermToSensors.CSVData]
-        self._processed_data = self._processed_data[['fsr-1', 'fsr-2', 'fsr-3']]
+        self._processed_data = self._processed_data[['fsr-1','fsr-2','fsr-3']]
         self._state = ModelState.Complutable
         return True
 
@@ -47,16 +46,6 @@ class ML_SelfMind(ML_ModelProtocol):
         # Calculate Anomaly
         result = self.scan_stream_hit(self._processed_data)
         self._predictions[SystemState.Anomaly] = max(result[SystemState.Anomaly])
-        
-        # if (result[SystemState.Walk] > 0.45).any():
-        #     print("There exists a value greater than 0.6 in the 'Activity-Walk' column.")
-        #     self._predictions[SystemState.Walk] = True
-        # else:
-        #     self._predictions[SystemState.Walk] = False
-        #     print("No value greater than 0.6 exists in the 'Activity-Walk' column.")
-        
-        # print(result.head())
-        # print(result.tail())
 
         self._state = ModelState.Complutable
         return True
@@ -73,16 +62,6 @@ class ML_SelfMind(ML_ModelProtocol):
 
     def state(self) -> ModelState:
         return self._state
-
-    def _teensy_detect_activity_self(self, current_frame):
-        result = self.scan_stream_activity_walk(current_frame)
-        maxWalkScore = result[SystemState.Walk].max()
-        print('Walk Score:' + str(maxWalkScore))
-
-    def _teensy_detect_anomaly_self(self, current_frame):
-        result = self.scan_stream_hit(current_frame)
-        maxHitScore = result[SystemState.Anomaly].max()
-        print('Max Hit Score: ' + str(maxHitScore))
 
     # Features
 
@@ -107,7 +86,7 @@ class ML_SelfMind(ML_ModelProtocol):
             for fsr_key in filtered_fsr_keys:
                 nonoutlier_frame = self._convert_to_voltage(fifo_frame[fsr_key], fsr_resistance)
                 nonoutlier_frame = self._scan_stream_outliers(nonoutlier_frame)
-                nonoutlier_frame = self._scan_grubb_outliers(nonoutlier_frame)
+                # nonoutlier_frame = self._scan_grubb_outliers(nonoutlier_frame)
                 nonoutlier_frame = nonoutlier_frame.rolling(window=200).mean().dropna()
                 frame_score = self._score_frame(nonoutlier_frame)
                 prob_hit_by_fsr[fsr_key] = frame_score
@@ -146,7 +125,7 @@ class ML_SelfMind(ML_ModelProtocol):
             for fsr_key in filtered_fsr_keys:
                 outlierFrame = fifo_frame[fsr_key].rolling(window=200).mean().dropna()
                 pct_frame = outlierFrame.pct_change(periods=200)
-                # current_score = score_activity_idle_via_pct(pct_frame)
+                # current_score = self._score_activity_idle_via_pct(pct_frame)
                 current_score = self._score_activity_idle_via_MW(outlierFrame)
                 min_score = min(current_score, min_score)
             data = [[min_score]]
